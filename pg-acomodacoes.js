@@ -108,21 +108,23 @@
           { duration: 700, delay: 380 + i * 70, easing: OUT, fill: 'backwards' }));
     }
 
+    function finishClose(anim) {
+      dlg.close();
+      anim && anim.cancel();
+      dlg.style.transform = ''; dlg.style.removeProperty('--bd'); dlg.classList.remove('is-dragging');
+      document.documentElement.classList.remove('ac-lock');
+      lenis && lenis.start();
+      closing = false;
+      trigger && trigger.focus({ preventScroll: true });
+    }
+
     function close() {
       if (closing || !dlg.open) return;
       closing = true;
-      const finish = anim => {
-        anim && anim.cancel();
-        dlg.close();
-        document.documentElement.classList.remove('ac-lock');
-        lenis && lenis.start();
-        closing = false;
-        trigger && trigger.focus({ preventScroll: true });
-      };
-      if (reduce) return finish();
+      if (reduce) return finishClose();
       const [full] = circle(1), [zero] = circle(0);
       const a = dlg.animate({ clipPath: [full, zero] }, { duration: 380, easing: OUT, fill: 'forwards' });
-      a.onfinish = () => finish(a);
+      a.onfinish = () => finishClose(a);
     }
 
     document.querySelectorAll('[data-gallery]').forEach(b => b.addEventListener('click', () => open(b.dataset.gallery, b)));
@@ -141,27 +143,132 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
-    // swipe
-    let sx = null, sy = 0;
-    stage.addEventListener('pointerdown', e => { if (e.target.closest('.ac-dlg-nav')) return; sx = e.clientX; sy = e.clientY; });
-    stage.addEventListener('pointerup', e => {
-      if (sx === null) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+    /* Arrasto: a foto acompanha o dedo (translateX), a vizinha vem junto; ao soltar,
+       a velocidade decide. Arrastar para baixo fecha a galeria. */
+    const S = { id: null, mode: null, x0: 0, y0: 0, lx: 0, ly: 0, lt: 0, vx: 0, vy: 0, dx: 0, dy: 0, W: 0, ghost: null, gdir: 0, busy: false };
+    const ease = 'cubic-bezier(0.23,1,0.32,1)';
+
+    function dropGhost() { if (S.ghost) { S.ghost.remove(); S.ghost = null; S.gdir = 0; } }
+    function needGhost(dir) {
+      if (S.gdir === dir) return;
+      dropGhost();
+      const n = cat.images.length; if (n < 2) return;
+      const k = (idx + (dir < 0 ? 1 : -1) + n) % n;
+      const g = document.createElement('img');
+      g.className = 'ac-dlg-img ac-dlg-ghost'; g.alt = ''; g.setAttribute('aria-hidden', 'true'); g.draggable = false;
+      g.src = src(k);
+      g.style.cssText = `left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
+      stage.appendChild(g); S.ghost = g; S.gdir = dir;
+    }
+    function applyX(dx) {
+      S.dx = dx; img.style.transform = `translateX(${dx}px)`;
+      if (dx === 0) return;
+      const dir = dx < 0 ? -1 : 1; needGhost(dir);
+      if (S.ghost) S.ghost.style.transform = `translateX(${dx + (dir < 0 ? S.W : -S.W)}px)`;
+    }
+    function applyY(dy) {
+      S.dy = dy; dlg.style.transform = `translateY(${dy}px)`;
+      dlg.style.setProperty('--bd', String(Math.max(0, 1 - dy / (innerHeight * 0.55))));
+    }
+
+    function settleX(commit) {
+      S.busy = true;
+      const dx = S.dx, dir = dx < 0 ? -1 : 1, W = S.W;
+      if (!commit) {
+        const a = img.animate([{ transform: `translateX(${dx}px)` }, { transform: 'translateX(0px)' }], { duration: 320, easing: ease, fill: 'forwards' });
+        const g = S.ghost && S.ghost.animate([{ transform: S.ghost.style.transform }, { transform: `translateX(${dir < 0 ? W : -W}px)` }], { duration: 320, easing: ease, fill: 'forwards' });
+        a.onfinish = () => { a.cancel(); g && g.cancel(); img.style.transform = ''; dropGhost(); S.busy = false; };
+        return;
+      }
+      const dist = W - Math.abs(dx), speed = Math.max(Math.abs(S.vx), 0.9);
+      const dur = Math.min(420, Math.max(200, dist / speed));
+      // arrastou para a esquerda (dir<0): a foto atual sai para -W e a vizinha chega a 0
+      const outX = dir < 0 ? -W : W;
+      const ao = img.animate([{ transform: `translateX(${dx}px)` }, { transform: `translateX(${outX}px)` }], { duration: dur, easing: ease, fill: 'forwards' });
+      const ag = S.ghost && S.ghost.animate([{ transform: S.ghost.style.transform }, { transform: 'translateX(0px)' }], { duration: dur, easing: ease, fill: 'forwards' });
+      const delta = dir < 0 ? 1 : -1;
+      ao.onfinish = async () => {
+        const n = cat.images.length;
+        idx = (idx + delta + n) % n; token++;
+        paint(idx);
+        try { await img.decode(); } catch (e) {}
+        ao.cancel(); ag && ag.cancel(); img.style.transform = ''; dropGhost(); preload(idx); S.busy = false;
+      };
+    }
+
+    function settleY(commit) {
+      S.busy = true;
+      const dy = S.dy;
+      if (!commit) {
+        const a = dlg.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0px)' }], { duration: 320, easing: ease, fill: 'forwards' });
+        a.onfinish = () => { a.cancel(); dlg.style.transform = ''; dlg.style.removeProperty('--bd'); dlg.classList.remove('is-dragging'); S.busy = false; };
+        return;
+      }
+      closing = true;
+      const a = dlg.animate([{ transform: `translateY(${dy}px)` }, { transform: `translateY(${innerHeight}px)` }],
+        { duration: Math.min(360, Math.max(200, (innerHeight - dy) / Math.max(Math.abs(S.vy), 1.2))), easing: ease, fill: 'forwards' });
+      a.onfinish = () => { S.busy = false; finishClose(a); };
+    }
+
+    dlg.addEventListener('pointerdown', e => {
+      if (S.busy || closing || (e.pointerType === 'mouse' && e.button !== 0) || e.target.closest('button, a')) return;
+      S.id = e.pointerId; S.mode = null; S.x0 = S.lx = e.clientX; S.y0 = S.ly = e.clientY; S.lt = performance.now(); S.vx = S.vy = 0; S.dx = S.dy = 0;
     });
-    stage.addEventListener('pointercancel', () => { sx = null; });
+    dlg.addEventListener('pointermove', e => {
+      if (e.pointerId !== S.id) return;
+      const dx = e.clientX - S.x0, dy = e.clientY - S.y0;
+      if (!S.mode) {
+        if (Math.hypot(dx, dy) < 8) return;
+        S.mode = Math.abs(dx) > Math.abs(dy) ? 'x' : (dy > 0 ? 'y' : 'none');
+        if (S.mode === 'none') { S.id = null; return; }
+        try { dlg.setPointerCapture(e.pointerId); } catch (err) {}
+        token++; img.getAnimations().forEach(a => a.cancel());
+        S.W = stage.clientWidth;
+        if (S.mode === 'y') dlg.classList.add('is-dragging');
+      }
+      const now = performance.now(), dt = Math.max(1, now - S.lt);
+      S.vx = 0.7 * ((e.clientX - S.lx) / dt) + 0.3 * S.vx;
+      S.vy = 0.7 * ((e.clientY - S.ly) / dt) + 0.3 * S.vy;
+      S.lx = e.clientX; S.ly = e.clientY; S.lt = now;
+      if (S.mode === 'x') applyX(dx); else applyY(Math.max(0, dy));
+    });
+    const release = e => {
+      if (e.pointerId !== S.id) return;
+      const mode = S.mode; S.id = null; S.mode = null;
+      try { dlg.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (mode === 'x') {
+        const n = cat.images.length;
+        const commit = n > 1 && e.type !== 'pointercancel' && (Math.abs(S.dx) > S.W * 0.18 || (Math.abs(S.vx) > 0.4 && Math.sign(S.vx) === Math.sign(S.dx)));
+        settleX(commit);
+      } else if (mode === 'y') {
+        settleY(e.type !== 'pointercancel' && (S.dy > 110 || S.vy > 0.5));
+      }
+    };
+    dlg.addEventListener('pointerup', release);
+    dlg.addEventListener('pointercancel', release);
   }
 
   window.LX.onReady((gsap, ScrollTrigger, lenis) => {
     initGallery(lenis);
     if (!gsap) return;
+    // fotos menores entram em sequência (computador e celular)
+    ScrollTrigger.batch('[data-seq]', {
+      start: 'top 94%', once: true,
+      onEnter: batch => batch.forEach((el, i) => {
+        gsap.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', delay: i * 0.14 });
+        const im = el.querySelector('img');
+        im && gsap.to(im, { scale: 1, duration: 1.8, ease: 'expo.out', delay: i * 0.14 + 0.1 });
+      })
+    });
+    // deriva das fotos menores: mesmo efeito no celular, com amplitude menor
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 901px)', () => {
+    mm.add({ desk: '(min-width: 901px)', mob: '(max-width: 900px)' }, ctx => {
+      const k = ctx.conditions.desk ? 1 : 0.4;
       gsap.utils.toArray('.ac-chapter').forEach(ch => {
         ch.querySelectorAll('.ac-small').forEach((el, i) => {
           const d = i === 0 ? 1 : -1;
-          gsap.fromTo(el, { y: 50 * d }, { y: -50 * d, ease: 'none',
-            scrollTrigger: { trigger: ch, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+          gsap.fromTo(el, { y: 50 * d * k }, { y: -50 * d * k, ease: 'none',
+            scrollTrigger: { trigger: ch, start: 'top bottom', end: 'bottom top', scrub: ctx.conditions.desk ? 0.6 : 0.3 } });
         });
       });
     });

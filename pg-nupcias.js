@@ -1,9 +1,10 @@
-/* Noite de Núpcias — Cinema: mosaico com revelação em sequência e colunas em velocidades diferentes */
+/* Noite de Núpcias — Cinema: mosaico com revelação em sequência e colunas em velocidades diferentes
+   (computador e celular; no celular a amplitude é menor) */
 window.LX.onReady((gsap, ScrollTrigger) => {
   if (!gsap) return;
   const tiles = gsap.utils.toArray('.nu-tile');
   ScrollTrigger.batch(tiles, {
-    start: 'top 92%', once: true,
+    start: 'top 94%', once: true,
     onEnter: batch => {
       batch.forEach((el, i) => {
         const img = el.querySelector('img');
@@ -13,13 +14,14 @@ window.LX.onReady((gsap, ScrollTrigger) => {
     }
   });
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 901px)', () => {
+  mm.add({ desk: '(min-width: 901px)', mob: '(max-width: 900px)' }, ctx => {
     const grid = document.querySelector('[data-mosaic]');
     if (!grid) return;
-    [[1, 60], [2, -40], [3, 90]].forEach(([n, y]) => {
+    const k = ctx.conditions.desk ? 1 : 0.3;
+    [[1, 70], [2, -50], [3, 90], [4, -40]].forEach(([n, y]) => {
       const col = grid.querySelector('.nu-col--' + n);
-      if (col) gsap.fromTo(col, { y: -y / 2 }, { y: y / 2, ease: 'none',
-        scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+      if (col) gsap.fromTo(col, { y: -y * k / 2 }, { y: y * k / 2, ease: 'none',
+        scrollTrigger: { trigger: grid, start: 'top bottom', end: 'bottom top', scrub: ctx.conditions.desk ? 0.8 : 0.4 } });
     });
   });
 });
