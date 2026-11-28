@@ -1,0 +1,178 @@
+/* Vila Nova do Príncipe — motor de movimento "Cinema" (2026-11)
+   GSAP 3 + ScrollTrigger + SplitText + Lenis (arquivos locais em assets/vendor).
+   Atributos que as páginas usam:
+     data-split            título que entra linha a linha (máscara)
+     data-fade             bloco que sobe e aparece
+     data-reveal           mídia revelada de baixo para cima (clip-path)
+     data-parallax         mídia com leve parallax ao rolar (img interna 118% de altura)
+     data-stagger          os filhos diretos entram em sequência
+     data-menu-img="url"   foto que aparece seguindo o cursor no menu
+   Páginas podem registrar efeitos próprios em window.LX.onReady(fn(gsap, ScrollTrigger, lenis)). */
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const hasGsap = typeof window.gsap !== 'undefined';
+  const ready = [];
+  window.LX = { onReady: fn => ready.push(fn), reduce, fine };
+
+  if (!reduce && hasGsap) root.classList.add('lx-motion');
+
+  /* ---------- Cortina entre páginas ---------- */
+  const curtain = document.querySelector('.lx-curtain');
+  const revealPage = () => curtain && curtain.classList.add('is-out');
+  window.addEventListener('pageshow', e => { if (e.persisted && curtain) { curtain.classList.remove('is-in'); curtain.classList.add('is-out'); } });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || !curtain || reduce) return;
+    const url = new URL(a.href, location.href);
+    const internal = url.origin === location.origin && url.pathname.endsWith('.html') && url.pathname !== location.pathname;
+    if (!internal || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    curtain.classList.remove('is-out');
+    curtain.classList.add('is-in-start');
+    void curtain.offsetWidth;
+    curtain.classList.remove('is-in-start');
+    curtain.classList.add('is-in');
+    setTimeout(() => { location.href = url.href; }, 560);
+  });
+
+  /* ---------- Menu em tela cheia ---------- */
+  const menu = document.querySelector('.lx-menu');
+  const openBtn = document.querySelector('[data-menu-open]');
+  const closeBtn = document.querySelector('[data-menu-close]');
+  let lastFocus = null, lenis = null;
+  const setMenu = open => {
+    if (!menu) return;
+    menu.classList.toggle('is-open', open);
+    menu.setAttribute('aria-hidden', String(!open));
+    openBtn && openBtn.setAttribute('aria-expanded', String(open));
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (lenis) open ? lenis.stop() : lenis.start();
+    if (open) { lastFocus = document.activeElement; setTimeout(() => menu.querySelector('a, button')?.focus(), 400); }
+    else lastFocus?.focus();
+  };
+  openBtn && openBtn.addEventListener('click', () => setMenu(true));
+  closeBtn && closeBtn.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.classList.contains('is-open')) setMenu(false); });
+
+  // foto que segue o cursor sobre os itens do menu
+  const revealBox = document.querySelector('.lx-menu-reveal');
+  if (revealBox && fine && !reduce) {
+    const img = revealBox.querySelector('img');
+    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
+      revealBox.style.transform = `translate3d(${cx + 40}px, ${cy - 40}px, 0) translate(-0%, -50%) rotate(${(x - cx) * 0.03}deg)`;
+      raf = requestAnimationFrame(loop);
+    };
+    menu.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!raf) { cx = x; cy = y; loop(); } });
+    menu.querySelectorAll('[data-menu-img]').forEach(a => {
+      a.addEventListener('pointerenter', () => { img.src = a.dataset.menuImg; revealBox.classList.add('is-on'); });
+      a.addEventListener('pointerleave', () => revealBox.classList.remove('is-on'));
+    });
+    menu.addEventListener('transitionend', () => { if (!menu.classList.contains('is-open')) { cancelAnimationFrame(raf); raf = 0; } });
+  }
+
+  /* ---------- Cabeçalho: sólido ao rolar, some ao descer, volta ao subir ---------- */
+  const header = document.querySelector('.lx-header');
+  const wa = document.querySelector('.lx-wa');
+  let lastY = scrollY;
+  const onScroll = () => {
+    const y = scrollY;
+    if (header) {
+      header.classList.toggle('is-solid', y > innerHeight * 0.6);
+      header.classList.toggle('is-hidden', y > lastY && y > innerHeight && !menu?.classList.contains('is-open'));
+    }
+    wa && wa.classList.toggle('is-on', y > innerHeight * 0.5);
+    lastY = y;
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Sem GSAP ou com movimento reduzido: só mostra ---------- */
+  const start = () => {
+    revealPage();
+    if (reduce || !hasGsap) { ready.forEach(fn => { try { fn(null, null, null); } catch (e) { console.error(e); } }); return; }
+
+    const { gsap } = window;
+    gsap.registerPlugin(ScrollTrigger, SplitText);
+    gsap.defaults({ ease: 'expo.out', duration: 1.2 });
+
+    // Lenis só no computador (no toque, a rolagem nativa é melhor)
+    if (fine && window.Lenis && innerWidth > 1024) {
+      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(t => lenis.raf(t * 1000));
+      gsap.ticker.lagSmoothing(0);
+      document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+        const t = document.querySelector(a.getAttribute('href'));
+        if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: -40, duration: 1.4 }); }
+      }));
+    }
+
+    // títulos linha a linha
+    document.querySelectorAll('[data-split]').forEach(el => {
+      SplitText.create(el, {
+        type: 'lines', mask: 'lines', linesClass: 'lx-line', autoSplit: true,
+        onSplit(self) {
+          el.classList.add('is-split');
+          const inHero = el.closest('[data-hero]');
+          return gsap.from(self.lines, {
+            yPercent: 110, duration: 1.3, stagger: 0.09, ease: 'expo.out',
+            delay: inHero ? 0.55 : 0,
+            scrollTrigger: inHero ? null : { trigger: el, start: 'top 86%', once: true }
+          });
+        }
+      });
+    });
+
+    // blocos que sobem
+    gsap.utils.toArray('[data-fade]').forEach(el => {
+      gsap.to(el, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', delay: el.closest('[data-hero]') ? 0.9 : 0,
+        scrollTrigger: el.closest('[data-hero]') ? null : { trigger: el, start: 'top 90%', once: true } });
+    });
+
+    // grupos em sequência
+    gsap.utils.toArray('[data-stagger]').forEach(group => {
+      gsap.from(group.children, { opacity: 0, y: 30, duration: 1, stagger: { each: 0.07, from: 'start' }, ease: 'expo.out',
+        scrollTrigger: { trigger: group, start: 'top 85%', once: true } });
+    });
+
+    // mídias reveladas
+    gsap.utils.toArray('[data-reveal]').forEach(el => {
+      const img = el.querySelector('img, video');
+      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' });
+      if (img) tl.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.1);
+    });
+
+    // parallax suave
+    gsap.utils.toArray('[data-parallax]').forEach(el => {
+      const img = el.querySelector('img, video');
+      if (!img) return;
+      gsap.fromTo(img, { yPercent: -8 }, { yPercent: 8, ease: 'none',
+        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+
+    // linhas finas que se desenham
+    gsap.utils.toArray('.lx-rule').forEach(el => {
+      gsap.from(el, { scaleX: 0, duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+
+    // herói das páginas internas: imagem desce mais devagar que o texto
+    document.querySelectorAll('.lx-page-hero').forEach(hero => {
+      const m = hero.querySelector('.lx-page-hero-media img, .lx-page-hero-media video');
+      if (m) {
+        gsap.fromTo(m, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.2 });
+        gsap.to(m, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      }
+    });
+
+    ready.forEach(fn => { try { fn(gsap, ScrollTrigger, lenis); } catch (e) { console.error(e); } });
+    addEventListener('load', () => ScrollTrigger.refresh());
+  };
+
+  const go = () => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
