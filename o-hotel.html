@@ -7,9 +7,9 @@
   <meta name="description" content="Casarão do século XIX restaurado em Caetité: a história, a arquitetura e a hospedagem do Hotel Vila Nova do Príncipe." />
   <meta name="theme-color" content="#06202e" />
   <link rel="icon" href="assets/images/logo-hotel-vila-nova.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" />
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts.css?v=1" />
   <link rel="stylesheet" href="luxo.css?v=cinema-3" />
   <link rel="stylesheet" href="pg-hotel.css?v=cinema-3" />
 </head>
@@ -43,7 +43,7 @@
         </ul>
       </nav>
       <div class="lx-menu-aside">
-        <div><strong>Endereço</strong>Praça da Catedral, Centro<br />Caetité · Bahia</div>
+        <div><strong>Endereço</strong>Praça da Catedral, 129, Centro<br />Caetité · Bahia</div>
         <div><strong>Reservas</strong><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></div>
         <div><strong>Restaurante</strong>O Príncipe, dentro do hotel</div>
       </div>
@@ -54,7 +54,7 @@
 
   <main id="conteudo">
     <section class="lx-page-hero" data-hero>
-  <div class="lx-page-hero-media"><img src="assets/images/hero-slides/fachada.webp" alt="Fachada histórica do Hotel Vila Nova do Príncipe, em Caetité" fetchpriority="high" /></div>
+  <div class="lx-page-hero-media"><img src="assets/images/hero-slides/fachada.webp" srcset="assets/images/hero-slides/fachada-m.webp 1290w, assets/images/hero-slides/fachada.webp 2700w" sizes="(max-width: 760px) 100vw, 60vw" alt="Fachada histórica do Hotel Vila Nova do Príncipe, em Caetité" fetchpriority="high" /></div>
   <div class="lx-page-hero-copy">
     <h1 class="lx-h1" data-split>Uma casa histórica que continua viva.</h1>
     <p data-fade>Memória, arquitetura e hospitalidade reunidas no centro de Caetité.</p>
@@ -76,7 +76,7 @@
             <h3 class="lx-h3">O encontro com o casarão</h3>
             <p>Construído no século XIX, o imóvel faz parte da paisagem histórica de Caetité. A decisão de adquiri-lo nasceu do desejo de proteger sua arquitetura e manter viva uma parte importante da identidade da cidade.</p>
           </div>
-          <figure class="ho-step-fig"><img src="assets/images/novas/fachada-pergolado.webp" alt="Fachada do casarão com pérgola de madeira, placa do hotel e janelas de moldura azul" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
+          <figure class="ho-step-fig"><img src="assets/images/novas/fachada-pergolado.webp" srcset="assets/images/novas/fachada-pergolado-m.webp 1290w, assets/images/novas/fachada-pergolado.webp 1932w" sizes="(max-width: 760px) 100vw, 60vw" alt="Fachada do casarão com pérgola de madeira, placa do hotel e janelas de moldura azul" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
           <i class="ho-dot" aria-hidden="true"></i>
         </li>
         <li class="ho-step">
@@ -92,7 +92,7 @@
             <h3 class="lx-h3">Restauro e ampliação</h3>
             <p>Foram quatro anos e meio de trabalho entre a recuperação da construção original e a criação da ala contemporânea. O projeto aproximou épocas diferentes com equilíbrio, funcionalidade e respeito ao patrimônio.</p>
           </div>
-          <figure class="ho-step-fig"><img src="assets/images/novas/predio-o-principe.webp" alt="Prédio novo do hotel, de quatro pavimentos, com o restaurante O Príncipe no térreo" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
+          <figure class="ho-step-fig"><img src="assets/images/novas/predio-o-principe.webp" srcset="assets/images/novas/predio-o-principe-m.webp 1290w, assets/images/novas/predio-o-principe.webp 1932w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio novo do hotel, de quatro pavimentos, com o restaurante O Príncipe no térreo" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
           <i class="ho-dot" aria-hidden="true"></i>
         </li>
         <li class="ho-step">
@@ -100,7 +100,7 @@
             <h3 class="lx-h3">Uma hospedagem com personalidade</h3>
             <p>Hoje, vinte apartamentos se distribuem entre o casarão e a área nova. Móveis de época, lembranças de família, peças de artesãos locais e soluções atuais formam ambientes singulares, confortáveis e acolhedores.</p>
           </div>
-          <figure class="ho-step-fig"><img src="assets/images/quarto-2.webp" alt="Apartamento com cama de casal, lustre e porta para a varanda" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
+          <figure class="ho-step-fig"><img src="assets/images/quarto-2.webp" srcset="assets/images/quarto-2-m.webp 1290w, assets/images/quarto-2.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Apartamento com cama de casal, lustre e porta para a varanda" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
           <i class="ho-dot" aria-hidden="true"></i>
         </li>
       </ol>
@@ -116,7 +116,7 @@
     </header>
     <div class="ho-then-grid">
       <figure class="ho-era ho-era--then">
-        <div class="lx-media" data-reveal><img src="assets/images/ambiente-2.webp" alt="Salão do casarão com vigas e piso de madeira, mesa posta e portas ao fundo" width="1350" height="1800" loading="lazy" decoding="async" /></div>
+        <div class="lx-media" data-reveal><img src="assets/images/ambiente-2.webp" srcset="assets/images/ambiente-2-m.webp 1290w, assets/images/ambiente-2.webp 1703w" sizes="(max-width: 760px) 100vw, 60vw" alt="Salão do casarão com vigas e piso de madeira, mesa posta e portas ao fundo" width="1350" height="1800" loading="lazy" decoding="async" /></div>
         <figcaption>
           <span class="lx-label">Antigamente</span>
           <h3 class="lx-h3">Uma casa ligada à memória de Caetité.</h3>
@@ -124,7 +124,7 @@
         </figcaption>
       </figure>
       <figure class="ho-era ho-era--now">
-        <div class="lx-media" data-reveal><img src="assets/images/predio.webp" alt="Prédio contemporâneo do hotel, de quatro pavimentos, sob o céu azul" width="1350" height="1800" loading="lazy" decoding="async" /></div>
+        <div class="lx-media" data-reveal><img src="assets/images/predio.webp" srcset="assets/images/predio-m.webp 1290w, assets/images/predio.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio contemporâneo do hotel, de quatro pavimentos, sob o céu azul" width="1350" height="1800" loading="lazy" decoding="async" /></div>
         <figcaption>
           <span class="lx-label">Hoje</span>
           <h3 class="lx-h3">Patrimônio em uso, com conforto atual.</h3>
@@ -142,7 +142,7 @@
       <h2 class="lx-h2" data-split>Memória que <em>acolhe</em>.</h2>
       <p data-fade>Mais do que conservar uma fachada, o projeto mantém a casa presente na rotina de Caetité. Cada estadia ajuda a renovar essa história e a dar continuidade ao patrimônio.</p>
     </div>
-    <figure class="ho-memory-fig lx-media" data-reveal data-parallax><img src="assets/images/piscina-4.webp" alt="Piscina e jardim do hotel em um dia claro" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
+    <figure class="ho-memory-fig lx-media" data-reveal data-parallax><img src="assets/images/piscina-4.webp" srcset="assets/images/piscina-4-m.webp 1290w, assets/images/piscina-4.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina e jardim do hotel em um dia claro" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
   </div>
 </section>
 
@@ -156,13 +156,13 @@
       </div>
     </header>
     <div class="ho-mosaic">
-      <figure class="ho-m ho-m--a lx-media" data-reveal><img src="assets/images/ambiente-4.webp" alt="Sala histórica com lustre de cristal, móveis de época e piso de madeira" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--a lx-media" data-reveal><img src="assets/images/ambiente-4.webp" srcset="assets/images/ambiente-4-m.webp 1290w, assets/images/ambiente-4.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Sala histórica com lustre de cristal, móveis de época e piso de madeira" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
       <figure class="ho-m ho-m--b lx-media" data-reveal><img src="assets/images/novas/sala-casarao.webp" alt="Salão do restaurante O Príncipe, com mesas de madeira e cortinas azuis" width="1086" height="1448" loading="lazy" decoding="async" /></figure>
-      <figure class="ho-m ho-m--c lx-media" data-reveal><img src="assets/images/ambiente.webp" alt="Varanda interna com jardim, estantes e mesa posta" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
-      <figure class="ho-m ho-m--g lx-media" data-reveal><img src="assets/images/novas/piscina-noite.webp" alt="Piscina iluminada à noite, com a lua no céu e palmeiras ao redor" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
-      <figure class="ho-m ho-m--d lx-media" data-reveal><img src="assets/images/piscina-2.webp" alt="Piscina e jardim durante o dia" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
-      <figure class="ho-m ho-m--e lx-media" data-reveal><img src="assets/images/varanda.webp" alt="Varanda com bancos e vista para os telhados de Caetité" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
-      <figure class="ho-m ho-m--f lx-media" data-reveal><img src="assets/images/ambiente-3.webp" alt="Corredor histórico do hotel com piso de ladrilho e quadros na parede" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--c lx-media" data-reveal><img src="assets/images/ambiente.webp" srcset="assets/images/ambiente-m.webp 1290w, assets/images/ambiente.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Varanda interna com jardim, estantes e mesa posta" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--g lx-media" data-reveal><img src="assets/images/novas/piscina-noite.webp" srcset="assets/images/novas/piscina-noite-m.webp 1290w, assets/images/novas/piscina-noite.webp 1932w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina iluminada à noite, com a lua no céu e palmeiras ao redor" width="1932" height="2576" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--d lx-media" data-reveal><img src="assets/images/piscina-2.webp" srcset="assets/images/piscina-2-m.webp 1290w, assets/images/piscina-2.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina e jardim durante o dia" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--e lx-media" data-reveal><img src="assets/images/varanda.webp" srcset="assets/images/varanda-m.webp 1290w, assets/images/varanda.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Varanda com bancos e vista para os telhados de Caetité" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
+      <figure class="ho-m ho-m--f lx-media" data-reveal><img src="assets/images/ambiente-3.webp" srcset="assets/images/ambiente-3-m.webp 1290w, assets/images/ambiente-3.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Corredor histórico do hotel com piso de ladrilho e quadros na parede" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
       <a class="ho-m ho-m--link" href="galeria.html"><span>Ver todas as fotos</span><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a>
     </div>
   </div>
@@ -178,7 +178,7 @@
     </div>
     <div class="lx-footer-grid">
       <div><img src="assets/images/logo-hotel-vila-nova.png" alt="Hotel Vila Nova do Príncipe" /></div>
-      <div><strong>Endereço</strong><p>Praça da Catedral, Centro<br />Caetité · Bahia</p></div>
+      <div><strong>Endereço</strong><p>Praça da Catedral, 129, Centro<br />Caetité · Bahia</p></div>
       <div><strong>Contato</strong><ul><li><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></li></ul></div>
       <div><strong>Navegue</strong><ul><li><a href="o-hotel.html">O Hotel</a></li><li><a href="acomodacoes.html">Acomodações</a></li><li><a href="cafe-da-manha.html">Café e Restaurante</a></li><li><a href="noite-de-nupcias.html">Noite de Núpcias</a></li><li><a href="galeria.html">Galeria</a></li><li><a href="localizacao.html">Localização</a></li></ul></div>
     </div>

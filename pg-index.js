@@ -21,7 +21,9 @@
     return p.join(' · ');
   };
   const short = () => {
-    const p = [plural(st.adults + st.children, st.adults + st.children === 1 ? 'hóspede' : 'hóspedes', 'hóspedes')];
+    // mesmo vocabulário da gaveta e do painel: adultos, crianças e pets
+    const p = [plural(st.adults, 'adulto', 'adultos')];
+    if (st.children) p.push(plural(st.children, 'criança', 'crianças'));
     if (st.pets) p.push(plural(st.pets, 'pet', 'pets'));
     return p.join(' · ');
   };

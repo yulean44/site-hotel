@@ -7,9 +7,9 @@
   <meta name="description" content="Hotel Vila Nova do Príncipe fica na Praça da Catedral, 129, Centro, Caetité, Bahia. Veja o mapa e as referências próximas." />
   <meta name="theme-color" content="#06202e" />
   <link rel="icon" href="assets/images/logo-hotel-vila-nova.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" />
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts.css?v=1" />
   <link rel="stylesheet" href="luxo.css?v=cinema-3" />
   <link rel="stylesheet" href="pg-local.css?v=cinema-3" />
 </head>
@@ -43,7 +43,7 @@
         </ul>
       </nav>
       <div class="lx-menu-aside">
-        <div><strong>Endereço</strong>Praça da Catedral, Centro<br />Caetité · Bahia</div>
+        <div><strong>Endereço</strong>Praça da Catedral, 129, Centro<br />Caetité · Bahia</div>
         <div><strong>Reservas</strong><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></div>
         <div><strong>Restaurante</strong>O Príncipe, dentro do hotel</div>
       </div>
@@ -54,7 +54,7 @@
 
   <main id="conteudo">
     <section class="lx-page-hero" data-hero>
-  <div class="lx-page-hero-media"><img src="assets/images/hero-slides/predio.webp" alt="Prédio contemporâneo do Hotel Vila Nova do Príncipe, no centro de Caetité" fetchpriority="high" /></div>
+  <div class="lx-page-hero-media"><img src="assets/images/hero-slides/predio.webp" srcset="assets/images/hero-slides/predio-m.webp 1290w, assets/images/hero-slides/predio.webp 2700w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio contemporâneo do Hotel Vila Nova do Príncipe, no centro de Caetité" fetchpriority="high" /></div>
   <div class="lx-page-hero-copy">
     <h1 class="lx-h1" data-split>No centro de Caetité.</h1>
     <p data-fade>Na Praça da Catedral, perto dos principais pontos da cidade.</p>
@@ -88,6 +88,20 @@
   </div>
 </section>
 
+<section class="lx-section lx-sand lc-know" aria-labelledby="lc-know-t">
+  <div class="lx-wrap lc-know-grid">
+    <h2 class="lx-h2" id="lc-know-t" data-split>Bom <em>saber</em>.</h2>
+    <dl class="lc-know-list" data-stagger>
+      <div><dt>Check-in</dt><dd>a partir das 14h</dd></div>
+      <div><dt>Check-out</dt><dd>até as 12h</dd></div>
+      <div><dt>Café da manhã</dt><dd>incluso na diária</dd></div>
+      <div><dt>Estacionamento</dt><dd>gratuito</dd></div>
+      <div><dt>Pets</dt><dd>bem-vindos, sujeito a confirmação</dd></div>
+      <div><dt>Wi-Fi</dt><dd>gratuito</dd></div>
+    </dl>
+  </div>
+</section>
+
 <section class="lx-section lc-how" aria-labelledby="lc-how-t">
   <div class="lx-wrap lc-how-grid">
     <div class="lc-how-intro">
@@ -115,7 +129,7 @@
     </div>
     <div class="lx-footer-grid">
       <div><img src="assets/images/logo-hotel-vila-nova.png" alt="Hotel Vila Nova do Príncipe" /></div>
-      <div><strong>Endereço</strong><p>Praça da Catedral, Centro<br />Caetité · Bahia</p></div>
+      <div><strong>Endereço</strong><p>Praça da Catedral, 129, Centro<br />Caetité · Bahia</p></div>
       <div><strong>Contato</strong><ul><li><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></li></ul></div>
       <div><strong>Navegue</strong><ul><li><a href="o-hotel.html">O Hotel</a></li><li><a href="acomodacoes.html">Acomodações</a></li><li><a href="cafe-da-manha.html">Café e Restaurante</a></li><li><a href="noite-de-nupcias.html">Noite de Núpcias</a></li><li><a href="galeria.html">Galeria</a></li><li><a href="localizacao.html">Localização</a></li></ul></div>
     </div>
