@@ -1,0 +1,221 @@
+/* =========================================================
+   Vila Nova do Príncipe — sistema visual "Cinema" (2026-11)
+   Base comum a todas as páginas. Componentes de página vão no fim,
+   cada um em um bloco com o nome da página.
+   ========================================================= */
+@import url("assets/vendor/lenis.css");
+
+:root{
+  /* cor (OKLCH-equivalentes das cores antigas do hotel) */
+  --navy:#0b3347; --navy-deep:#06202e; --navy-ink:#102c3c;
+  --cream:#fbf7ee; --cream-2:#f3ecdf; --cream-3:#e9e0cf;
+  --gold:#a88b63; --gold-soft:#cdb48f;
+  --muted:#5f6b6c; --muted-on-dark:rgba(251,247,238,.72);
+  --line:rgba(11,51,71,.14); --line-dark:rgba(251,247,238,.18);
+  /* tipo */
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Manrope",system-ui,Arial,sans-serif;
+  --fs-hero:clamp(56px,10.5vw,176px);
+  --fs-h1:clamp(48px,7.4vw,120px);
+  --fs-h2:clamp(38px,5.2vw,84px);
+  --fs-h3:clamp(26px,2.4vw,38px);
+  --fs-lead:clamp(18px,1.45vw,23px);
+  --fs-body:16px; --fs-small:13px; --fs-label:11px;
+  /* espaço */
+  --gutter:clamp(20px,5vw,88px);
+  --section:clamp(96px,13vw,200px);
+  --max:1440px;
+  /* movimento */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --radius:2px;
+  accent-color:var(--navy);
+  color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-color:rgba(11,51,71,.4) var(--cream)}
+body{margin:0;background:var(--cream);color:var(--navy-ink);font-family:var(--sans);font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-0.015em;line-height:1.02;text-wrap:balance}
+p{text-wrap:pretty}
+::selection{background:var(--navy);color:var(--cream)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip-link{position:fixed;z-index:200;left:16px;top:-60px;padding:12px 16px;background:var(--navy);color:var(--cream);transition:top .2s var(--ease-out)}
+.skip-link:focus{top:16px}
+
+/* ---------- Utilidades de layout ---------- */
+.lx-wrap{width:min(var(--max),100% - var(--gutter)*2);margin-inline:auto}
+.lx-section{padding-block:var(--section)}
+.lx-dark{background:var(--navy-deep);color:var(--cream)}
+.lx-dark .lx-lead,.lx-dark p{color:var(--muted-on-dark)}
+.lx-sand{background:var(--cream-2)}
+.lx-h1{font-size:var(--fs-h1)}
+.lx-h2{font-size:var(--fs-h2)}
+.lx-h3{font-size:var(--fs-h3)}
+.lx-lead{font-size:var(--fs-lead);line-height:1.55;color:var(--muted);max-width:38ch}
+.lx-body{max-width:62ch;color:var(--muted)}
+.lx-body p+p{margin-top:1em}
+.lx-label{font-size:var(--fs-label);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.lx-rule{display:block;height:1px;background:currentColor;opacity:.25;transform-origin:left center}
+.lx-num{font-variant-numeric:tabular-nums lining-nums}
+.lx-italic{font-style:italic;font-weight:500}
+
+/* ---------- Botões ---------- */
+.lx-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:52px;padding:0 28px;border:1px solid transparent;border-radius:999px;font-size:var(--fs-label);font-weight:700;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;overflow:hidden;isolation:isolate;
+  transition:transform 160ms var(--ease-out),background-color .25s ease,color .25s ease,border-color .25s ease}
+.lx-btn:active{transform:scale(.97)}
+.lx-btn--primary{background:var(--navy);color:var(--cream)}
+.lx-btn--light{background:var(--cream);color:var(--navy)}
+.lx-btn--ghost{border-color:currentColor;background:transparent}
+.lx-btn .lx-btn-fill{position:absolute;inset:0;z-index:-1;background:var(--gold);clip-path:inset(100% 0 0 0);transition:clip-path .45s var(--ease-out)}
+.lx-btn svg{width:16px;height:16px;flex:none}
+@media (hover:hover) and (pointer:fine){
+  .lx-btn:hover .lx-btn-fill{clip-path:inset(0 0 0 0)}
+  .lx-btn--ghost:hover{color:var(--navy);border-color:var(--gold)}
+  .lx-btn--light:hover,.lx-btn--primary:hover{color:var(--navy-deep)}
+}
+.lx-link{position:relative;display:inline-flex;align-items:center;gap:10px;padding-bottom:6px;font-size:var(--fs-label);font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+.lx-link::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform-origin:right;transition:transform .5s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.lx-link:hover::after{transform:scaleX(0)}}
+
+/* ---------- Cabeçalho ---------- */
+.lx-header{position:fixed;z-index:80;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:22px var(--gutter);color:var(--cream);
+  transition:transform .5s var(--ease-out),background-color .35s ease,color .35s ease,padding .35s var(--ease-out)}
+.lx-header.is-solid{background:rgba(251,247,238,.94);color:var(--navy);padding-block:12px;box-shadow:0 1px 0 var(--line);-webkit-backdrop-filter:saturate(1.2) blur(14px);backdrop-filter:saturate(1.2) blur(14px)}
+.lx-header.is-hidden{transform:translateY(-100%)}
+.lx-header.on-light{color:var(--navy)}
+.lx-menu-btn{justify-self:start;display:inline-flex;align-items:center;gap:14px;min-height:44px;padding:0;border:0;background:none;font-size:var(--fs-label);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.lx-menu-btn i{position:relative;display:block;width:30px;height:9px}
+.lx-menu-btn i::before,.lx-menu-btn i::after{content:"";position:absolute;left:0;height:1.5px;background:currentColor;transition:transform .45s var(--ease-out),width .45s var(--ease-out)}
+.lx-menu-btn i::before{top:0;width:100%}
+.lx-menu-btn i::after{bottom:0;width:66%}
+@media (hover:hover) and (pointer:fine){.lx-menu-btn:hover i::after{width:100%}}
+.lx-logo{justify-self:center;display:block}
+.lx-logo img{width:clamp(86px,8vw,118px);height:auto;transition:width .35s var(--ease-out)}
+.lx-header.is-solid .lx-logo img{width:clamp(70px,6vw,88px)}
+.lx-header-cta{justify-self:end;display:flex;align-items:center;gap:22px}
+.lx-header .lx-btn{min-height:44px;padding:0 20px}
+.lx-header:not(.is-solid):not(.on-light) .lx-btn--ghost{color:var(--cream)}
+@media (max-width:640px){.lx-header-cta .lx-phone{display:none}.lx-menu-btn span{display:none}.lx-header .lx-btn{padding:0 14px;letter-spacing:.14em}}
+
+/* ---------- Menu em tela cheia (com foto que segue o cursor) ---------- */
+.lx-menu{position:fixed;z-index:90;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:var(--navy-deep);color:var(--cream);clip-path:inset(0 0 100% 0);visibility:hidden;
+  transition:clip-path .75s var(--ease-in-out),visibility 0s linear .75s}
+.lx-menu.is-open{clip-path:inset(0 0 0 0);visibility:visible;transition:clip-path .75s var(--ease-in-out),visibility 0s}
+.lx-menu-top{display:flex;justify-content:space-between;align-items:center;padding:22px var(--gutter)}
+.lx-menu-close{display:inline-flex;align-items:center;gap:14px;min-height:44px;border:0;background:none;color:var(--cream);font-size:var(--fs-label);font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+.lx-menu-close i{position:relative;width:22px;height:22px}
+.lx-menu-close i::before,.lx-menu-close i::after{content:"";position:absolute;top:50%;left:0;width:100%;height:1.5px;background:currentColor}
+.lx-menu-close i::before{transform:rotate(45deg)}.lx-menu-close i::after{transform:rotate(-45deg)}
+.lx-menu-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.6fr);gap:var(--gutter);align-items:center;padding:0 var(--gutter);overflow:auto}
+.lx-menu-list a{position:relative;display:flex;align-items:baseline;gap:22px;padding:.06em 0;font-family:var(--serif);font-size:clamp(38px,6.2vw,92px);line-height:1.08;letter-spacing:-0.02em}
+.lx-menu-list a small{font-family:var(--sans);font-size:var(--fs-label);font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft);transform:translateY(-.9em)}
+.lx-menu-list a span{display:inline-block;transition:transform .5s var(--ease-out),color .3s ease}
+.lx-menu-list a[aria-current="page"] span{font-style:italic;color:var(--gold-soft)}
+.lx-menu-list li{overflow:hidden}
+.lx-menu-list li>a{transform:translateY(105%);transition:transform .8s var(--ease-out)}
+.lx-menu.is-open .lx-menu-list li>a{transform:none}
+.lx-menu.is-open .lx-menu-list li:nth-child(1)>a{transition-delay:.18s}
+.lx-menu.is-open .lx-menu-list li:nth-child(2)>a{transition-delay:.23s}
+.lx-menu.is-open .lx-menu-list li:nth-child(3)>a{transition-delay:.28s}
+.lx-menu.is-open .lx-menu-list li:nth-child(4)>a{transition-delay:.33s}
+.lx-menu.is-open .lx-menu-list li:nth-child(5)>a{transition-delay:.37s}
+.lx-menu.is-open .lx-menu-list li:nth-child(6)>a{transition-delay:.41s}
+.lx-menu.is-open .lx-menu-list li:nth-child(7)>a{transition-delay:.45s}
+@media (hover:hover) and (pointer:fine){
+  .lx-menu-list:hover a span{color:rgba(251,247,238,.38)}
+  .lx-menu-list a:hover span{color:var(--cream);transform:translateX(14px)}
+}
+.lx-menu-aside{display:grid;gap:28px;align-content:center;font-size:15px;color:var(--muted-on-dark)}
+.lx-menu-aside strong{display:block;margin-bottom:6px;color:var(--cream);font-size:var(--fs-label);letter-spacing:.22em;text-transform:uppercase}
+.lx-menu-foot{display:flex;justify-content:space-between;gap:20px;padding:22px var(--gutter);border-top:1px solid var(--line-dark);font-size:var(--fs-small);color:var(--muted-on-dark)}
+/* foto flutuante que segue o cursor (técnica Codrops ImageRevealHover) */
+.lx-menu-reveal{position:fixed;z-index:91;top:0;left:0;width:clamp(220px,20vw,320px);aspect-ratio:3/4;pointer-events:none;overflow:hidden;opacity:0;transform:translate3d(-50%,-50%,0) scale(.9);transition:opacity .3s ease,transform .5s var(--ease-out)}
+.lx-menu-reveal.is-on{opacity:1}
+.lx-menu-reveal img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);transition:transform .9s var(--ease-out)}
+.lx-menu-reveal.is-on img{transform:scale(1)}
+@media (max-width:860px){.lx-menu-body{grid-template-columns:1fr;align-content:center}.lx-menu-aside{display:none}.lx-menu-foot{flex-direction:column}}
+@media (hover:none),(pointer:coarse){.lx-menu-reveal{display:none}}
+
+/* ---------- Cortina de transição entre páginas ---------- */
+.lx-curtain{position:fixed;z-index:150;inset:0;display:grid;place-items:center;background:var(--navy-deep);pointer-events:none;clip-path:inset(0 0 0 0)}
+.lx-curtain img{width:96px;opacity:.9}
+.lx-curtain.is-out{clip-path:inset(0 0 100% 0);transition:clip-path .9s var(--ease-in-out) .15s}
+.lx-curtain.is-in{clip-path:inset(0 0 0 0);transition:clip-path .55s var(--ease-in-out)}
+.lx-curtain.is-in-start{clip-path:inset(100% 0 0 0);transition:none}
+
+/* ---------- Herói de página interna ---------- */
+.lx-page-hero{position:relative;min-height:100svh;display:grid;align-items:end;color:var(--cream);overflow:hidden;background:var(--navy-deep)}
+.lx-page-hero-media{position:absolute;inset:0}
+.lx-page-hero-media img,.lx-page-hero-media video{width:100%;height:115%;object-fit:cover;will-change:transform}
+.lx-page-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,32,46,.45) 0%,rgba(6,32,46,0) 30%,rgba(6,32,46,.15) 55%,rgba(6,32,46,.82) 100%)}
+.lx-page-hero-copy{position:relative;z-index:1;padding:0 var(--gutter) clamp(48px,8vw,110px)}
+.lx-page-hero-copy .lx-label{color:var(--gold-soft);margin-bottom:22px;display:block}
+.lx-page-hero h1{font-size:var(--fs-h1);max-width:14ch}
+.lx-page-hero p{margin-top:24px;max-width:46ch;font-size:var(--fs-lead);color:rgba(251,247,238,.82)}
+.lx-scroll-cue{position:absolute;z-index:1;right:var(--gutter);bottom:clamp(48px,8vw,110px);display:flex;align-items:center;gap:14px;font-size:var(--fs-label);letter-spacing:.22em;text-transform:uppercase;color:rgba(251,247,238,.8)}
+.lx-scroll-cue i{position:relative;width:1px;height:56px;background:rgba(251,247,238,.3);overflow:hidden}
+.lx-scroll-cue i::after{content:"";position:absolute;inset:0;background:var(--cream);transform:translateY(-100%);animation:cue 2.2s var(--ease-in-out) infinite}
+@keyframes cue{0%{transform:translateY(-100%)}55%{transform:translateY(0)}100%{transform:translateY(100%)}}
+@media (max-width:640px){.lx-scroll-cue{display:none}}
+
+/* ---------- Mídia com revelação ---------- */
+.lx-media{position:relative;overflow:hidden;background:var(--cream-3)}
+.lx-media img{width:100%;height:100%;object-fit:cover}
+.lx-media[data-parallax] img{height:118%;will-change:transform}
+html.lx-motion [data-reveal]{clip-path:inset(0 0 100% 0)}
+html.lx-motion [data-reveal] img{transform:scale(1.18)}
+.lx-cap{margin-top:12px;font-size:var(--fs-small);color:var(--muted)}
+
+/* ---------- Texto dividido em linhas ---------- */
+html.lx-motion [data-split]{visibility:hidden}
+html.lx-motion [data-split].is-split{visibility:visible}
+.lx-line-mask{display:block;overflow:clip;padding-bottom:.08em;margin-bottom:-.08em}
+html.lx-motion [data-fade]{opacity:0;transform:translateY(24px)}
+
+/* ---------- Faixa de reserva ---------- */
+.lx-booking{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:1px;align-items:stretch;background:var(--line-dark);border:1px solid var(--line-dark);border-radius:var(--radius);color:var(--cream);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background-color:rgba(6,32,46,.42)}
+.lx-booking label,.lx-booking .lx-field{display:grid;gap:4px;padding:14px 20px;background:rgba(6,32,46,.25)}
+.lx-booking span{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft)}
+.lx-booking input,.lx-booking select{width:100%;min-height:30px;border:0;background:transparent;color:var(--cream);font:500 16px var(--sans);color-scheme:dark}
+.lx-booking select option{color:var(--navy)}
+.lx-booking .lx-btn{border-radius:0;min-height:100%}
+@media (max-width:860px){.lx-booking{grid-template-columns:1fr 1fr}.lx-booking .lx-btn{grid-column:1/-1;min-height:56px}}
+
+/* ---------- Rodapé ---------- */
+.lx-footer{position:relative;background:var(--navy-deep);color:var(--cream);overflow:hidden}
+.lx-footer-cta{padding:var(--section) var(--gutter) clamp(64px,8vw,120px);text-align:center;border-bottom:1px solid var(--line-dark)}
+.lx-footer-cta h2{font-size:clamp(48px,9vw,150px);line-height:.95}
+.lx-footer-cta h2 em{color:var(--gold-soft)}
+.lx-footer-cta p{margin:26px auto 36px;max-width:44ch;color:var(--muted-on-dark);font-size:var(--fs-lead)}
+.lx-footer-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:40px;padding:clamp(56px,6vw,90px) var(--gutter)}
+.lx-footer-grid strong{display:block;margin-bottom:16px;font-size:var(--fs-label);letter-spacing:.22em;text-transform:uppercase;color:var(--gold-soft)}
+.lx-footer-grid p,.lx-footer-grid li{color:var(--muted-on-dark);font-size:15px;line-height:1.9}
+.lx-footer-grid a{transition:color .2s ease}
+@media (hover:hover) and (pointer:fine){.lx-footer-grid a:hover{color:var(--cream)}}
+.lx-footer-grid img{width:120px}
+.lx-footer-base{display:flex;justify-content:space-between;gap:20px;padding:22px var(--gutter);border-top:1px solid var(--line-dark);font-size:12px;color:rgba(251,247,238,.5)}
+@media (max-width:860px){.lx-footer-grid{grid-template-columns:1fr 1fr}.lx-footer-base{flex-direction:column}}
+@media (max-width:520px){.lx-footer-grid{grid-template-columns:1fr}}
+
+/* ---------- Botão flutuante de WhatsApp ---------- */
+.lx-wa{position:fixed;z-index:70;right:clamp(14px,2.4vw,32px);bottom:clamp(14px,2.4vw,32px);display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--cream);box-shadow:0 14px 30px -10px rgba(6,32,46,.5);
+  transition:transform 160ms var(--ease-out),opacity .3s ease;opacity:0;transform:translateY(12px) scale(.95)}
+.lx-wa.is-on{opacity:1;transform:none}
+.lx-wa:active{transform:scale(.95)}
+.lx-wa svg{width:24px;height:24px}
+
+/* ---------- Movimento reduzido ---------- */
+@media (prefers-reduced-motion:reduce){
+  html.lx-motion [data-reveal],html.lx-motion [data-reveal] img,html.lx-motion [data-fade]{clip-path:none!important;transform:none!important;opacity:1!important}
+  html.lx-motion [data-split]{visibility:visible}
+  .lx-menu,.lx-menu-list li>a,.lx-curtain{transition:none!important}
+  .lx-scroll-cue i::after{animation:none}
+}
