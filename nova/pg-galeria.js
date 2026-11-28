@@ -51,16 +51,18 @@
   const show = (i, first) => {
     idx = (i + list.length) % list.length;
     const src = list[idx].querySelector('img');
+    let resolve; const done0 = new Promise(r => { resolve = r; });
     const paint = () => {
       stageImg.src = src.currentSrc || src.src;
       stageImg.alt = src.alt;
       cap.textContent = src.alt;
       count.textContent = `${idx + 1} / ${list.length}`;
-      const done = () => stageImg.classList.add('is-in');
+      const done = () => { stageImg.classList.add('is-in'); resolve(); };
       stageImg.decode ? stageImg.decode().then(done, done) : (stageImg.onload = done);
     };
     if (first || reduce) { paint(); } else { stageImg.classList.remove('is-in'); setTimeout(paint, 160); }
     [1, -1].forEach(d => { const n = list[(idx + d + list.length) % list.length].querySelector('img'); new Image().src = n.src; });
+    return done0;
   };
   const open = it => {
     list = visible(); idx = list.indexOf(it);
@@ -87,16 +89,75 @@
   });
   // clique fora da foto fecha
   dlg.querySelector('.gl-lb-stage').addEventListener('click', e => { if (e.target === e.currentTarget) close(); });
-  // deslizar
-  let sx = 0, sy = 0, tracking = false;
+  // arrastar com o dedo: a foto acompanha o toque; solta por distância ou velocidade
   const stage = dlg.querySelector('.gl-lb-stage');
-  stage.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; sx = e.clientX; sy = e.clientY; tracking = true; });
-  stage.addEventListener('pointerup', e => {
-    if (!tracking) return; tracking = false;
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) show(idx + (dx < 0 ? 1 : -1));
+  const EASE = 'cubic-bezier(0.23,1,0.32,1)';
+  let g = null, dragged = false;
+  const bg = a => { dlg.style.background = a >= 1 ? '' : `rgba(6,32,46,${a})`; };
+  const settle = (dur = 380) => {
+    stageImg.classList.remove('is-drag');
+    stageImg.style.transition = `transform ${dur}ms ${EASE}, opacity ${dur}ms ${EASE}`;
+    stageImg.style.transform = ''; stageImg.style.opacity = ''; bg(1);
+  };
+  stage.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' || !e.isPrimary || g) return;
+    g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, axis: '', dx: 0, dy: 0, pts: [[e.timeStamp, e.clientX, e.clientY]] };
   });
-  stage.addEventListener('pointercancel', () => { tracking = false; });
+  stage.addEventListener('pointermove', e => {
+    if (!g || e.pointerId !== g.id) return;
+    g.dx = e.clientX - g.x; g.dy = e.clientY - g.y;
+    g.pts.push([e.timeStamp, e.clientX, e.clientY]); if (g.pts.length > 6) g.pts.shift();
+    if (!g.axis) {
+      if (Math.hypot(g.dx, g.dy) < 8) return;
+      g.axis = Math.abs(g.dx) > Math.abs(g.dy) ? 'x' : 'y';
+      try { stage.setPointerCapture(g.id); } catch (_) {}
+      stageImg.classList.add('is-drag'); stageImg.style.transition = 'none';
+    }
+    dragged = true;
+    if (g.axis === 'x') {
+      stageImg.style.transform = `translate3d(${g.dx}px,0,0)`;
+      stageImg.style.opacity = String(1 - Math.min(Math.abs(g.dx) / (innerWidth * 1.2), .5));
+    } else {
+      const dy = g.dy > 0 ? g.dy : g.dy * .25; // para cima: resistência
+      const p = Math.min(Math.max(dy, 0) / (innerHeight * .5), 1);
+      stageImg.style.transform = `translate3d(0,${dy}px,0) scale(${1 - p * .12})`;
+      bg(1 - p * .85);
+    }
+  });
+  const velocity = () => {
+    const a = g.pts[0], z = g.pts[g.pts.length - 1], dt = Math.max(z[0] - a[0], 1);
+    return { vx: (z[1] - a[1]) / dt, vy: (z[2] - a[2]) / dt }; // px/ms
+  };
+  const release = e => {
+    if (!g || e.pointerId !== g.id) return;
+    const m = g; g = null;
+    setTimeout(() => { dragged = false; }, 0);
+    if (!m.axis) return;
+    m.pts.push([e.timeStamp, e.clientX, e.clientY]); g = m; const { vx, vy } = velocity(); g = null;
+    if (m.axis === 'x') {
+      const go = Math.abs(m.dx) > innerWidth * .28 || (Math.abs(vx) > .45 && Math.abs(m.dx) > 24);
+      if (!go) return settle();
+      const dir = m.dx < 0 ? 1 : -1;
+      stageImg.style.transition = `transform 220ms ${EASE}, opacity 220ms ${EASE}`;
+      stageImg.style.transform = `translate3d(${-dir * innerWidth}px,0,0)`; stageImg.style.opacity = '0';
+      setTimeout(() => {
+        stageImg.style.transition = 'none';
+        stageImg.style.transform = `translate3d(${dir * innerWidth * .5}px,0,0)`;
+        show(idx + dir, true).then(() => requestAnimationFrame(() => { void stageImg.offsetWidth; settle(420); }));
+      }, 200);
+    } else {
+      const go = m.dy > innerHeight * .18 || (vy > .5 && m.dy > 24);
+      if (!go) return settle();
+      stageImg.style.transition = `transform 260ms ${EASE}, opacity 260ms ${EASE}`;
+      stageImg.style.transform = `translate3d(0,${innerHeight}px,0) scale(.8)`; stageImg.style.opacity = '0';
+      dlg.style.transition = 'background-color 260ms'; bg(0);
+      close();
+    }
+  };
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', e => { if (g && e.pointerId === g.id) { g = null; settle(); } });
+  stage.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+  dlg.addEventListener('close', () => { dlg.style.background = ''; dlg.style.transition = ''; stageImg.style.transition = ''; stageImg.style.transform = ''; stageImg.style.opacity = ''; stageImg.classList.remove('is-drag'); });
 
   LX.onReady((gsap, ScrollTrigger, lenis) => {
     lenisRef = lenis;

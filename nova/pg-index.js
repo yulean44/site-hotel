@@ -1,29 +1,198 @@
 /* Página inicial — Cinema */
 (() => {
-  // Barra de reserva -> WhatsApp
+  const root = document.documentElement;
+  root.classList.add('ix-js');
+
+  /* ---------- Reserva: estado compartilhado (barra do computador, painel e gaveta) ---------- */
+  const LIM = { rooms: [1, 5], adults: [1, 10], children: [0, 8], pets: [0, 4] };
+  const ROWS = [
+    ['rooms', 'Quartos', 'De 1 a 5'],
+    ['adults', 'Adultos', '13 anos ou mais'],
+    ['children', 'Crianças', 'Até 13 anos'],
+    ['pets', 'Pets', 'Sujeito a confirmação']
+  ];
+  const st = { rooms: 1, adults: 2, children: 0, pets: 0, entrada: '', saida: '' };
+  const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  const summary = () => {
+    const p = [plural(st.adults, 'adulto', 'adultos')];
+    if (st.children) p.push(plural(st.children, 'criança', 'crianças'));
+    if (st.pets) p.push(plural(st.pets, 'pet', 'pets'));
+    p.push(plural(st.rooms, 'quarto', 'quartos'));
+    return p.join(' · ');
+  };
+  const short = () => {
+    const p = [plural(st.adults + st.children, st.adults + st.children === 1 ? 'hóspede' : 'hóspedes', 'hóspedes')];
+    if (st.pets) p.push(plural(st.pets, 'pet', 'pets'));
+    return p.join(' · ');
+  };
+  const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const fmt = v => v.split('-').reverse().join('/');
+  const hoje = iso(new Date());
+  const nextDay = v => { const d = new Date(v + 'T12:00'); d.setDate(d.getDate() + 1); return iso(d); };
+  const minusMark = '−';
+
+  const stepHTML = () => ROWS.map(([k, t, s]) =>
+    `<div class="ix-step" data-k="${k}"><div class="ix-step-t"><b>${t}</b><small>${s}</small></div>` +
+    `<div class="ix-step-c"><button class="ix-stp" type="button" data-d="-1" aria-label="Menos ${t.toLowerCase()}">${minusMark}</button>` +
+    `<output aria-live="polite">0</output><button class="ix-stp" type="button" data-d="1" aria-label="Mais ${t.toLowerCase()}">+</button></div></div>`).join('');
+  document.querySelectorAll('[data-steps]').forEach(el => { el.innerHTML = stepHTML(); });
+
   const form = document.querySelector('[data-booking]');
-  if (form) {
-    const ent = form.elements.entrada, sai = form.elements.saida, msg = form.querySelector('.ix-booking-msg');
-    const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-    const hoje = iso(new Date());
-    ent.min = hoje; sai.min = hoje;
-    const fmt = v => v.split('-').reverse().join('/');
-    ent.addEventListener('change', () => {
-      if (!ent.value) return;
-      const d = new Date(ent.value + 'T12:00'); d.setDate(d.getDate() + 1);
-      sai.min = iso(d);
-      if (sai.value && sai.value <= ent.value) sai.value = '';
+  const msg = form && form.querySelector('.ix-booking-msg');
+  const sheetForm = document.querySelector('[data-sheet-form]');
+  const dateInputs = [...(form ? [form.elements.entrada, form.elements.saida] : []), ...(sheetForm ? [sheetForm.elements.entrada, sheetForm.elements.saida] : [])];
+  dateInputs.forEach(i => { i.min = i.name === 'saida' ? nextDay(hoje) : hoje; });
+
+  const render = () => {
+    document.querySelectorAll('.ix-step').forEach(r => {
+      const k = r.dataset.k;
+      r.querySelector('output').textContent = st[k];
+      r.querySelectorAll('.ix-stp').forEach(b => {
+        const off = (+b.dataset.d < 0 && st[k] <= LIM[k][0]) || (+b.dataset.d > 0 && st[k] >= LIM[k][1]);
+        b.setAttribute('aria-disabled', String(off));
+      });
     });
+    document.querySelectorAll('[data-sum]').forEach(e => { e.textContent = summary(); });
+    document.querySelectorAll('[data-guest-label]').forEach(e => { e.textContent = summary(); });
+    document.querySelectorAll('[data-mbar-guests]').forEach(e => { e.textContent = short(); });
+    document.querySelectorAll('[data-mbar-dates]').forEach(e => {
+      const f = v => v.slice(8) + '/' + v.slice(5, 7);
+      e.textContent = st.entrada && st.saida ? `${f(st.entrada)} a ${f(st.saida)}` : st.entrada ? `${f(st.entrada)} a ...` : 'Escolher';
+    });
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.ix-stp');
+    if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    const k = b.closest('.ix-step').dataset.k;
+    st[k] = Math.max(LIM[k][0], Math.min(LIM[k][1], st[k] + +b.dataset.d));
+    render();
+  });
+
+  const syncDates = src => {
+    if (src.name === 'entrada') {
+      st.entrada = src.value;
+      const mn = src.value ? nextDay(src.value) : nextDay(hoje);
+      dateInputs.filter(i => i.name === 'saida').forEach(i => { i.min = mn; });
+      if (st.saida && st.entrada && st.saida <= st.entrada) st.saida = '';
+    } else st.saida = src.value;
+    dateInputs.forEach(i => { i.value = st[i.name]; i.removeAttribute('aria-invalid'); });
+    render();
+  };
+  dateInputs.forEach(i => i.addEventListener('change', () => syncDates(i)));
+
+  const validate = () => {
+    if (!st.entrada || !st.saida) return ['Escolha as datas de entrada e saída.', st.entrada ? 'saida' : 'entrada'];
+    if (st.saida <= st.entrada) return ['A saída precisa ser depois da entrada.', 'saida'];
+    return null;
+  };
+  const whats = () => {
+    const t = `Olá, Hotel Vila Nova do Príncipe! Gostaria de consultar disponibilidade de ${fmt(st.entrada)} a ${fmt(st.saida)} para ` +
+      `${plural(st.rooms, 'quarto', 'quartos')}, ${plural(st.adults, 'adulto', 'adultos')}, ${plural(st.children, 'criança (até 13 anos)', 'crianças (até 13 anos)')} ` +
+      `e ${plural(st.pets, 'pet', 'pets')}${st.pets ? ' (sujeito a confirmação)' : ''}.`;
+    window.open('https://wa.me/5577981021991?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  };
+
+  /* ---- barra do computador + painel popover ---- */
+  if (form) {
+    const wrap = form.parentElement, pop = wrap.querySelector('[data-pop]'), btn = form.querySelector('[data-pop-btn]');
+    const place = () => {
+      const fr = btn.closest('.lx-field').getBoundingClientRect(), wr = wrap.getBoundingClientRect(), pw = pop.offsetWidth;
+      const left = Math.max(0, Math.min(fr.left - wr.left, wr.width - pw));
+      pop.style.left = left + 'px';
+      pop.style.setProperty('--ox', Math.round(fr.left - wr.left + 24 - left) + 'px'); // nasce do botão
+    };
+    const setPop = open => {
+      if (open === pop.classList.contains('is-open')) return;
+      if (open) { place(); pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); pop.querySelector('.ix-stp[data-d="1"]').focus({ preventScroll: true }); }
+      else { pop.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); }
+    };
+    btn.addEventListener('click', () => setPop(!pop.classList.contains('is-open')));
+    pop.querySelector('[data-pop-apply]').addEventListener('click', () => { setPop(false); btn.focus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('is-open')) { setPop(false); btn.focus(); } });
+    document.addEventListener('pointerdown', e => { if (pop.classList.contains('is-open') && !wrap.contains(e.target)) setPop(false); });
+    pop.addEventListener('focusout', e => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) setPop(false); });
+    addEventListener('resize', () => setPop(false));
     form.addEventListener('submit', e => {
       e.preventDefault();
       msg.textContent = '';
-      if (!ent.value || !sai.value) { msg.textContent = 'Escolha as datas de entrada e saída.'; return; }
-      if (sai.value <= ent.value) { msg.textContent = 'A saída precisa ser depois da entrada.'; return; }
-      const t = `Olá, Hotel Vila Nova do Príncipe! Gostaria de consultar disponibilidade de ${fmt(ent.value)} a ${fmt(sai.value)} para ${form.elements.hospedes.value}.`;
-      window.open('https://wa.me/5577981021991?text=' + encodeURIComponent(t), '_blank', 'noopener');
+      const err = validate();
+      if (err) { msg.textContent = err[0]; form.elements[err[1]].focus(); return; }
+      whats();
     });
   }
 
+  /* ---- gaveta do celular ---- */
+  const sheet = document.querySelector('[data-sheet]');
+  if (sheet) {
+    const panel = sheet.querySelector('[data-sheet-panel]'), grab = sheet.querySelector('[data-sheet-grab]'), bd = sheet.querySelector('.ix-sheet-bd');
+    const err = sheet.querySelector('[data-sheet-err]');
+    let opener = null;
+    const focusables = () => [...panel.querySelectorAll('button, input, a[href]')].filter(n => !n.disabled && n.offsetParent !== null);
+    const setSheet = (open, which) => {
+      if (open === sheet.classList.contains('is-open')) return;
+      sheet.classList.toggle('is-open', open);
+      sheet.setAttribute('aria-hidden', String(!open));
+      sheet.toggleAttribute('inert', !open);
+      root.classList.toggle('ix-lock', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open) {
+        opener = document.activeElement; err.textContent = '';
+        setTimeout(() => (which === 'guests' ? panel.querySelector('.ix-stp[data-d="1"]') : sheetForm.elements.entrada).focus({ preventScroll: true }), 60);
+      } else { panel.style.transform = ''; bd.style.opacity = ''; opener && opener.focus({ preventScroll: true }); }
+    };
+    document.querySelectorAll('[data-sheet-open]').forEach(b => b.addEventListener('click', () => setSheet(true, b.dataset.sheetOpen)));
+    bd.addEventListener('click', () => setSheet(false));
+    document.addEventListener('keydown', e => {
+      if (!sheet.classList.contains('is-open')) return;
+      if (e.key === 'Escape') { setSheet(false); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables(); if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === panel)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    sheetForm.addEventListener('submit', e => {
+      e.preventDefault();
+      err.textContent = '';
+      dateInputs.forEach(i => i.removeAttribute('aria-invalid'));
+      const bad = validate();
+      if (bad) {
+        err.textContent = bad[0];
+        const inp = sheetForm.elements[bad[1]]; inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true });
+        return;
+      }
+      whats(); setSheet(false);
+    });
+
+    // arrastar para baixo: fecha por velocidade ou distância
+    let drag = null;
+    grab.addEventListener('pointerdown', e => {
+      drag = { y0: e.clientY, last: e.clientY, t: performance.now(), v: 0, dy: 0 };
+      grab.setPointerCapture(e.pointerId);
+      panel.style.transition = 'none';
+    });
+    grab.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const now = performance.now();
+      drag.dy = Math.max(0, e.clientY - drag.y0);
+      drag.v = (e.clientY - drag.last) / Math.max(1, now - drag.t);
+      drag.last = e.clientY; drag.t = now;
+      panel.style.transform = `translateY(${drag.dy}px)`;
+      bd.style.opacity = String(Math.max(0, 1 - drag.dy / panel.offsetHeight));
+    });
+    const end = () => {
+      if (!drag) return;
+      const { dy, v } = drag; drag = null;
+      panel.style.transition = '';
+      if (v > 0.11 || dy > panel.offsetHeight * 0.3) setSheet(false);
+      else { panel.style.transform = ''; bd.style.opacity = ''; }
+    };
+    grab.addEventListener('pointerup', end);
+    grab.addEventListener('pointercancel', end);
+  }
+  render();
+
+  /* ---------- Movimento ---------- */
   LX.onReady((gsap, ScrollTrigger) => {
     if (!gsap) return;
     const mm = gsap.matchMedia();
@@ -33,69 +202,99 @@
     if (man) {
       const s = SplitText.create(man, { type: 'words', wordsClass: 'w' });
       gsap.fromTo(s.words, { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1,
-        scrollTrigger: { trigger: man, start: 'top 80%', end: 'bottom 45%', scrub: true } });
-      gsap.fromTo('.ix-orn', { yPercent: 12, rotate: -4 }, { yPercent: -12, rotate: 4, ease: 'none',
+        scrollTrigger: { trigger: man, start: 'top 82%', end: 'bottom 55%', scrub: true } });
+      gsap.fromTo('.ix-orn', { yPercent: 6, rotate: -4 }, { yPercent: -6, rotate: 4, ease: 'none',
         scrollTrigger: { trigger: '.ix-manifesto', start: 'top bottom', end: 'bottom top', scrub: true } });
     }
 
-    mm.add('(min-width: 901px)', () => {
-      // A casa: fotos trocam por clip-path
+    const pinBase = { anticipatePin: 1, invalidateOnRefresh: true };
+
+    // A casa: fotos trocam por clip-path (computador e celular)
+    const casa = (endPct, scrub) => {
       const figs = gsap.utils.toArray('.ix-casa-fig');
       gsap.set(figs.slice(1), { clipPath: 'inset(100% 0 0 0)' });
       const tl = gsap.timeline({ defaults: { ease: 'none' },
-        scrollTrigger: { trigger: '.ix-casa', start: 'top top', end: '+=' + figs.length * 70 + '%', pin: '.ix-casa-pin', scrub: 0.6 } });
-      figs.slice(1).forEach((f, i) => {
+        scrollTrigger: { ...pinBase, trigger: '.ix-casa', start: 'top top', end: '+=' + endPct + '%', pin: '.ix-casa-pin', scrub } });
+      figs.slice(1).forEach(f => {
         tl.to(f, { clipPath: 'inset(0% 0 0 0)', duration: 1 })
           .fromTo(f.querySelector('img'), { scale: 1.25 }, { scale: 1, duration: 1 }, '<');
       });
       tl.to({}, { duration: 0.4 });
+    };
 
-      // Coleção: quadro cresce até quase tela cheia
-      gsap.utils.toArray('.ix-cat').forEach(cat => {
-        const fr = cat.querySelector('.ix-cat-frame'), img = fr.querySelector('img');
-        gsap.timeline({ scrollTrigger: { trigger: cat, start: 'top top', end: '+=90%', pin: true, scrub: 0.6 } })
-          .to(fr, { width: '94vw', height: '90vh', ease: 'power2.inOut', duration: 1 })
-          .fromTo(img, { scale: 1.2 }, { scale: 1, ease: 'none', duration: 1 }, 0)
-          .to(cat, { '--o': 1, duration: 0.01 }, 0.4)
-          .add(() => cat.classList.add('is-open'), 0.5)
-          .to({}, { duration: 0.5 });
-      });
-
-      // Um dia no hotel
-      const dia = document.querySelector('[data-dia]');
+    // Um dia no hotel: 4 cenas, fundo muda de cor
+    const dia = (endPct, scrub, mobile) => {
+      const sec = document.querySelector('[data-dia]');
       const scenes = gsap.utils.toArray('.ix-scene');
-      const clock = dia.querySelector('[data-clock]');
-      const pin = dia.querySelector('.ix-dia-pin');
+      const clock = sec.querySelector('[data-clock]');
+      const pin = sec.querySelector('.ix-dia-pin');
       const bg = ['#fbf7ee', '#f0e4cc', '#c9a97f', '#06202e'];
       const fg = ['#102c3c', '#102c3c', '#102c3c', '#fbf7ee'];
       gsap.set(pin, { backgroundColor: bg[0], color: fg[0] });
       gsap.set(scenes.slice(1), { autoAlpha: 0 });
       const t = gsap.timeline({ defaults: { ease: 'none' },
-        scrollTrigger: { trigger: dia, start: 'top top', end: '+=' + scenes.length * 90 + '%', pin: pin, scrub: 0.6 } });
+        scrollTrigger: { ...pinBase, trigger: sec, start: 'top top', end: '+=' + endPct + '%', pin, scrub } });
       scenes.forEach((sc, i) => {
         const at = i * 2;
         if (i > 0) {
-          t.to(scenes[i - 1], { autoAlpha: 0, scale: 0.96, duration: 0.7 }, at - 0.4)
-           .to(scenes[i - 1].querySelector('figcaption'), { autoAlpha: 0, duration: 0.25 }, at - 0.4)
-           .fromTo(sc, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.8 }, at - 0.4)
-           .fromTo(sc.querySelector('figcaption'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25 }, at + 0.15)
+          t.to(scenes[i - 1], { autoAlpha: 0, scale: mobile ? 1 : 0.96, duration: 0.7 }, at - 0.4)
+           .fromTo(sc, { autoAlpha: 0, scale: mobile ? 1 : 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.8 }, at - 0.4)
            .to(pin, { backgroundColor: bg[i], color: fg[i], duration: 1 }, at - 0.6);
         }
-        t.add(() => { clock.textContent = sc.dataset.time; }, at - 0.2);
         t.add(() => {}, at + 1.4);
       });
-      // garante rótulo certo ao voltar
-      t.eventCallback('onUpdate', () => {
+      const label = () => {
         const p = t.progress() * t.duration();
-        const i = Math.max(0, Math.min(scenes.length - 1, Math.round((p + 0.2) / 2 - 0.5 + 0.5 - 0.0001)));
-        clock.textContent = scenes[Math.min(scenes.length - 1, Math.floor((p + 0.2) / 2))].dataset.time;
+        const el = scenes[Math.max(0, Math.min(scenes.length - 1, Math.floor((p + 0.2) / 2)))];
+        if (clock.textContent !== el.dataset.time) clock.textContent = el.dataset.time;
+      };
+      t.eventCallback('onUpdate', label);
+    };
+
+    // Galeria horizontal: pin + scrub
+    const galeria = (maxPct, scrub) => {
+      const track = document.querySelector('.ix-gal-track');
+      const dist = () => track.scrollWidth - innerWidth;
+      const len = () => maxPct ? Math.min(dist(), innerHeight * maxPct / 100) : dist();
+      gsap.to(track, { x: () => -dist(), ease: 'none',
+        scrollTrigger: { ...pinBase, trigger: '.ix-galeria', start: 'center center', end: () => '+=' + len(), pin: true, scrub } });
+    };
+
+    mm.add('(min-width: 901px)', () => {
+      casa(2 * 70, 0.6);
+
+      // Coleção: a foto abre de ~60% da largura até quase a tela inteira (clip-path)
+      gsap.utils.toArray('.ix-cat').forEach((cat, i) => {
+        const fr = cat.querySelector('.ix-cat-frame'), img = fr.querySelector('img');
+        const left = i % 2 === 1;
+        const from = left ? 'inset(11vh 36vw 11vh 4vw)' : 'inset(11vh 4vw 11vh 36vw)';
+        gsap.set(fr, { clipPath: from });
+        gsap.timeline({ defaults: { ease: 'none' },
+          scrollTrigger: { ...pinBase, trigger: cat, start: 'top top', end: '+=100%', pin: true, scrub: 0.6 } })
+          .to(fr, { clipPath: 'inset(1.5vh 1vw 1.5vh 1vw)', ease: 'power2.inOut', duration: 1 })
+          .fromTo(img, { scale: 1.16 }, { scale: 1, duration: 1 }, 0)
+          .to(cat, { '--o': 1, duration: 0.6 }, 0.25)
+          .to({}, { duration: 0.35 });
       });
 
-      // Galeria horizontal
-      const track = document.querySelector('.ix-gal-track');
-      const wrap = document.querySelector('.ix-gal-pin');
-      gsap.to(track, { x: () => -(track.scrollWidth - innerWidth), ease: 'none',
-        scrollTrigger: { trigger: '.ix-galeria', start: 'center center', end: () => '+=' + (track.scrollWidth - innerWidth), pin: true, scrub: 0.6, invalidateOnRefresh: true } });
+      dia(4 * 90, 0.6, false);
+      galeria(0, 0.6);
+    });
+
+    mm.add('(max-width: 900px)', () => {
+      casa(3 * 50, true);
+
+      // Coleção: a foto cresce de 80% a 100% da largura enquanto passa pela tela (sem pin)
+      gsap.utils.toArray('.ix-cat').forEach(cat => {
+        const fr = cat.querySelector('.ix-cat-frame'), img = fr.querySelector('img');
+        gsap.set(fr, { clipPath: 'inset(0 10% 0 10%)' });
+        const st = { trigger: cat, start: 'top 85%', end: 'top 20%', scrub: true, invalidateOnRefresh: true };
+        gsap.to(fr, { clipPath: 'inset(0 0% 0 0%)', ease: 'none', scrollTrigger: st });
+        gsap.fromTo(img, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { ...st } });
+      });
+
+      dia(200, true, true);
+      galeria(200, true);
     });
 
     // Experiências: entrada discreta

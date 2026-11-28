@@ -56,6 +56,14 @@
   closeBtn && closeBtn.addEventListener('click', () => setMenu(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.classList.contains('is-open')) setMenu(false); });
 
+  // celular: miniatura fixa ao lado de cada item (gerada a partir do mesmo data-menu-img)
+  if (menu && !fine) menu.querySelectorAll('[data-menu-img]').forEach(a => {
+    if (a.querySelector('.lx-menu-thumb')) return;
+    const t = document.createElement('span'); t.className = 'lx-menu-thumb'; t.setAttribute('aria-hidden', 'true');
+    t.innerHTML = `<img src="${a.dataset.menuImg}" alt="" loading="lazy" decoding="async" />`;
+    a.prepend(t);
+  });
+
   // foto que segue o cursor sobre os itens do menu
   const revealBox = document.querySelector('.lx-menu-reveal');
   if (revealBox && fine && !reduce) {
@@ -107,6 +115,8 @@
 
     const { gsap } = window;
     gsap.registerPlugin(ScrollTrigger, SplitText);
+    // celular: evita recálculo quando a barra do Safari aparece/some (causa pulos)
+    ScrollTrigger.config({ ignoreMobileResize: true });
     gsap.defaults({ ease: 'expo.out', duration: 1.2 });
 
     // Lenis só no computador (no toque, a rolagem nativa é melhor)

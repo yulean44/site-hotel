@@ -57,22 +57,35 @@
     <section class="ix-hero lx-page-hero" data-hero aria-label="Abertura">
       <div class="lx-page-hero-media">
         <video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/images/hero-slides/piscina.webp" aria-hidden="true" data-hero-video>
+          <source src="assets/video/hotel-vila-nova-abertura-mobile-hevc.mp4" type='video/mp4; codecs="hvc1"' media="(max-width: 760px)" />
           <source src="assets/video/hotel-vila-nova-abertura-mobile.mp4" type="video/mp4" media="(max-width: 760px)" />
+          <source src="assets/video/hotel-vila-nova-abertura-hevc.mp4" type='video/mp4; codecs="hvc1"' />
           <source src="assets/video/hotel-vila-nova-abertura.mp4" type="video/mp4" />
         </video>
       </div>
       <div class="ix-hero-copy">
         <h1 data-split>Um casarão do século XIX no coração de <em>Caetité</em>.</h1>
         <a class="lx-btn lx-btn--light ix-hero-cta" href="https://wa.me/5577981021991?text=Ol%C3%A1%2C%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe!%20Gostaria%20de%20consultar%20disponibilidade." target="_blank" rel="noopener"><span class="lx-btn-fill"></span>Consultar disponibilidade</a>
-        <form class="lx-booking ix-booking" data-fade data-booking novalidate>
-          <label><span>Entrada</span><input type="date" name="entrada" required /></label>
-          <label><span>Saída</span><input type="date" name="saida" required /></label>
-          <label><span>Hóspedes</span>
-            <select name="hospedes"><option value="1 hóspede">1 hóspede</option><option value="2 hóspedes" selected>2 hóspedes</option><option value="3 hóspedes">3 hóspedes</option><option value="4 ou mais hóspedes">4 ou mais</option></select>
-          </label>
-          <button class="lx-btn lx-btn--light" type="submit"><span class="lx-btn-fill"></span>Consultar</button>
-          <p class="ix-booking-msg" role="status" aria-live="polite"></p>
-        </form>
+        <div class="ix-mbar" data-fade data-mbar>
+          <button class="ix-mbar-btn" type="button" data-sheet-open="dates" aria-haspopup="dialog"><small>Datas</small><b data-mbar-dates>Escolher</b></button>
+          <button class="ix-mbar-btn" type="button" data-sheet-open="guests" aria-haspopup="dialog"><small>Hóspedes</small><b data-mbar-guests>2 adultos</b></button>
+        </div>
+        <div class="ix-bwrap">
+          <form class="lx-booking ix-booking" data-fade data-booking novalidate>
+            <label><span>Entrada</span><input type="date" name="entrada" required /></label>
+            <label><span>Saída</span><input type="date" name="saida" required /></label>
+            <div class="lx-field ix-guest"><span id="ix-g-l">Hóspedes</span>
+              <button class="ix-guest-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ix-pop" aria-labelledby="ix-g-l ix-g-v" data-pop-btn><b id="ix-g-v" data-guest-label>2 adultos</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+            </div>
+            <button class="lx-btn lx-btn--light" type="submit"><span class="lx-btn-fill"></span>Consultar</button>
+            <p class="ix-booking-msg" role="status" aria-live="polite"></p>
+          </form>
+          <div class="ix-pop" id="ix-pop" role="dialog" aria-label="Quartos e hóspedes" data-pop>
+            <div class="ix-steps" data-steps></div>
+            <p class="ix-sum" aria-live="polite"><small>Resumo</small><b data-sum>2 adultos · 1 quarto</b></p>
+            <button class="lx-btn lx-btn--primary ix-apply" type="button" data-pop-apply><span class="lx-btn-fill"></span>Aplicar</button>
+          </div>
+        </div>
       </div>
       <div class="lx-scroll-cue" aria-hidden="true">Role<i></i></div>
     </section>
@@ -80,7 +93,7 @@
     <section class="ix-manifesto lx-section" aria-label="Manifesto">
       <div class="lx-wrap ix-manifesto-grid">
         <p class="ix-manifesto-text" data-manifesto>Quatro anos e meio para devolver vida a uma casa antiga. Hoje, portas de época, madeira e artesanato local convivem com o conforto de agora, na Praça da Catedral.</p>
-        <img class="ix-orn" src="assets/images/ornamento-botanico.png" alt="" loading="lazy" decoding="async" />
+        <img class="ix-orn" src="assets/images/ornamento-botanico.png" alt="" width="400" height="600" loading="lazy" decoding="async" />
       </div>
     </section>
 
@@ -104,7 +117,7 @@
     </section>
 
     <section class="ix-colecao lx-dark" aria-labelledby="col-t">
-      <div class="lx-wrap ix-colecao-head">
+      <div class="ix-colecao-head">
         <h2 class="lx-h2" id="col-t" data-split>Vinte apartamentos, <em>três</em> jeitos de ficar</h2>
       </div>
       <article class="ix-cat" id="cat-standard">
@@ -151,13 +164,11 @@
     </section>
 
     <section class="ix-exp lx-section" aria-labelledby="exp-t">
-      <div class="lx-wrap">
+      <div class="lx-wrap ix-exp-grid">
         <h2 class="lx-h2 ix-exp-title" id="exp-t" data-split>Além do <em>quarto</em></h2>
-        <div class="ix-exp-grid">
-          <a class="ix-exp ix-exp--a" href="cafe-da-manha.html"><div class="ix-exp-img"><img src="assets/images/arquivo-antigo/cafe-beira-piscina.webp" alt="Café da manhã servido à beira da piscina" width="1067" height="800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Café e Restaurante</span></span></a>
-          <a class="ix-exp ix-exp--b" href="noite-de-nupcias.html"><div class="ix-exp-img"><img src="assets/images/noite-de-nupcias/noite-01.jpg" alt="Quarto preparado para a Noite de Núpcias" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Noite de Núpcias</span></span></a>
-          <a class="ix-exp ix-exp--c" href="galeria.html"><div class="ix-exp-img"><img src="assets/images/ambiente-3.webp" alt="Detalhe de um ambiente do hotel" width="1350" height="1800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Galeria</span></span></a>
-        </div>
+        <a class="ix-exp ix-exp--c" href="galeria.html"><div class="ix-exp-img"><img src="assets/images/ambiente-3.webp" alt="Detalhe de um ambiente do hotel" width="1350" height="1800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Galeria</span></span></a>
+        <a class="ix-exp ix-exp--a" href="cafe-da-manha.html"><div class="ix-exp-img"><img src="assets/images/arquivo-antigo/cafe-beira-piscina.webp" alt="Café da manhã servido à beira da piscina" width="1067" height="800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Café e Restaurante</span></span></a>
+        <a class="ix-exp ix-exp--b" href="noite-de-nupcias.html"><div class="ix-exp-img"><img src="assets/images/noite-de-nupcias/noite-06.jpg" alt="Velas e pétalas de rosa sobre a mesa, na Noite de Núpcias" width="1200" height="800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Noite de Núpcias</span></span></a>
       </div>
     </section>
 
@@ -176,14 +187,13 @@
       </div>
     </section>
 
-    <section class="ix-loc lx-section" aria-labelledby="loc-t">
-      <div class="lx-wrap ix-loc-grid">
+    <section class="ix-loc" aria-labelledby="loc-t">
+      <div class="ix-loc-text">
         <h2 class="lx-h2" id="loc-t" data-split>Na Praça da <em>Catedral</em></h2>
-        <div>
-          <p class="lx-body" data-fade>No centro de Caetité, a poucos passos da igreja e da vida da cidade.</p>
-          <a class="lx-btn lx-btn--primary" data-fade href="localizacao.html" style="margin-top:28px"><span class="lx-btn-fill"></span>Ver localização</a>
-        </div>
+        <p class="lx-body" data-fade>No centro de Caetité, a poucos passos da igreja e da vida da cidade. O casarão fica de frente para a praça, e a recepção atende todos os dias pelo WhatsApp.</p>
+        <a class="lx-btn lx-btn--primary" data-fade href="localizacao.html"><span class="lx-btn-fill"></span>Ver localização</a>
       </div>
+      <div class="ix-loc-media lx-media" data-reveal data-parallax><img src="assets/images/predio.webp" alt="Prédio do hotel na Praça da Catedral, em Caetité" width="1350" height="1800" loading="lazy" decoding="async" /></div>
     </section>
 
   </main>
@@ -204,6 +214,23 @@
   </footer>
 
   <a class="lx-wa" href="https://wa.me/5577981021991?text=Ol%C3%A1%2C%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe!" target="_blank" rel="noopener" aria-label="Falar com a recepção pelo WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg></a>
+
+  <div class="ix-sheet" data-sheet aria-hidden="true" inert>
+    <div class="ix-sheet-bd" data-sheet-close></div>
+    <div class="ix-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ix-sheet-t" tabindex="-1" data-sheet-panel>
+      <div class="ix-sheet-grab" data-sheet-grab><i aria-hidden="true"></i><h2 id="ix-sheet-t">Sua estadia</h2></div>
+      <form class="ix-sheet-body" data-sheet-form novalidate>
+        <div class="ix-dates">
+          <label><small>Entrada</small><input type="date" name="entrada" required /></label>
+          <label><small>Saída</small><input type="date" name="saida" required /></label>
+        </div>
+        <p class="ix-err" role="alert" data-sheet-err></p>
+        <div class="ix-steps" data-steps></div>
+        <p class="ix-sum" aria-live="polite"><small>Resumo</small><b data-sum>2 adultos · 1 quarto</b></p>
+        <button class="lx-btn lx-btn--primary ix-wa" type="submit"><span class="lx-btn-fill"></span>Consultar pelo WhatsApp</button>
+      </form>
+    </div>
+  </div>
 
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
