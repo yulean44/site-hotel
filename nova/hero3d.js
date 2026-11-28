@@ -14,12 +14,12 @@
   const BASE = 'assets/images/profundidade/';
   // foco: ponto da foto para onde a câmera caminha; dir: 1 aproxima, -1 afasta; sway: balanço lateral
   const SCENES = [
-    { k: 'piscina-dia',   focus: [0.52, 0.55], dir: 1,  sway: 1 },
-    { k: 'fachada',       focus: [0.40, 0.45], dir: 1,  sway: -1 },
-    { k: 'sala',          focus: [0.45, 0.55], dir: 1,  sway: 1 },
-    { k: 'restaurante',   focus: [0.50, 0.50], dir: 1,  sway: -1 },
-    { k: 'predio',        focus: [0.50, 0.42], dir: -1, sway: 1 },
-    { k: 'piscina-noite', focus: [0.50, 0.40], dir: 1,  sway: -1 },
+    { k: 'piscina-dia',   focus: [0.52, 0.55], dir: 1,  sway: 1,  str: 0.75 },
+    { k: 'fachada',       focus: [0.40, 0.45], dir: 1,  sway: -1, str: 0.8 },
+    { k: 'sala',          focus: [0.45, 0.60], dir: 1,  sway: 1,  str: 0.55 },
+    { k: 'restaurante',   focus: [0.50, 0.50], dir: 1,  sway: -1, str: 0.8 },
+    { k: 'predio',        focus: [0.50, 0.42], dir: -1, sway: 1,  str: 0.9 },
+    { k: 'piscina-noite', focus: [0.50, 0.40], dir: 1,  sway: -1, str: 0.8 },
   ];
   const DUR = 6.5, FADE = 1.4;
 
@@ -28,22 +28,22 @@
   varying vec2 v;
   uniform sampler2D cA, dA, cB, dB;
   uniform vec2 res, sizeA, sizeB, focA, focB, ptr;
-  uniform float tA, tB, mixAB, dirA, dirB, swayA, swayB;
+  uniform float tA, tB, mixAB, dirA, dirB, swayA, swayB, strA, strB;
   vec2 cover(vec2 uv, vec2 img){
     float rs = res.x/res.y, ri = img.x/img.y;
     vec2 s = rs > ri ? vec2(1.0, ri/rs) : vec2(rs/ri, 1.0);
     return (uv-0.5)*s + 0.5;
   }
-  vec4 scene(sampler2D c, sampler2D d, vec2 img, vec2 foc, float t, float dir, float sway){
+  vec4 scene(sampler2D c, sampler2D d, vec2 img, vec2 foc, float t, float dir, float sway, float st){
     vec2 uv = cover(v, img);
     float e = t*t*(3.0-2.0*t);                         // suaviza início e fim
-    float z = dir > 0.0 ? mix(0.0, 0.16, e) : mix(0.16, 0.0, e);
-    vec2 cam = vec2(sway*(e-0.5)*0.035, 0.0) + ptr*0.012;
+    float z = (dir > 0.0 ? mix(0.0, 0.11, e) : mix(0.11, 0.0, e));
+    vec2 cam = (vec2(sway*(e-0.5)*0.022, 0.0) + ptr*0.008)*st;
     // marcha de paralaxe: procura a profundidade correta em poucas iterações
     float depth = texture2D(d, uv).r;
     vec2 q = uv;
     for (int i = 0; i < 4; i++){
-      float s = 1.0 + z*(0.35 + depth*0.9);
+      float s = 1.0 + z*(0.5 + depth*0.6*st);
       q = foc + (uv - foc)/s - cam*(depth - 0.35);
       depth = texture2D(d, q).r;
     }
@@ -51,8 +51,8 @@
     return texture2D(c, q);
   }
   void main(){
-    vec4 a = scene(cA, dA, sizeA, focA, tA, dirA, swayA);
-    vec4 b = scene(cB, dB, sizeB, focB, tB, dirB, swayB);
+    vec4 a = scene(cA, dA, sizeA, focA, tA, dirA, swayA, strA);
+    vec4 b = scene(cB, dB, sizeB, focB, tB, dirB, swayB, strB);
     // transição: o que está perto aparece primeiro (dissolve guiado pela profundidade)
     float dep = texture2D(dB, cover(v, sizeB)).r;
     float m = smoothstep(0.0, 1.0, clamp(mixAB*1.6 - (1.0-dep)*0.6, 0.0, 1.0));
@@ -72,10 +72,10 @@
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(prog, n);
-  const u = Object.fromEntries(['cA','dA','cB','dB','res','sizeA','sizeB','focA','focB','ptr','tA','tB','mixAB','dirA','dirB','swayA','swayB'].map(n => [n, U(n)]));
+  const u = Object.fromEntries(['cA','dA','cB','dB','res','sizeA','sizeB','focA','focB','ptr','tA','tB','mixAB','dirA','dirB','swayA','swayB','strA','strB'].map(n => [n, U(n)]));
   [['cA',0],['dA',1],['cB',2],['dB',3]].forEach(([n,i]) => gl.uniform1i(u[n], i));
 
-  const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), innerWidth < 800 ? 2048 : 4096);
+  const maxTex = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), innerWidth < 800 ? 2560 : 4096);
   const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
   const tex = img => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -93,6 +93,8 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
+  // libera da memória da placa de vídeo a cena que já passou (importante no iPhone)
+  const free = s => { if (!s.ready) return; gl.deleteTexture(s.c); gl.deleteTexture(s.d); s.ready = false; s.loading = null; };
   const scenes = SCENES.map(s => ({ ...s, ready: false }));
   const load = async s => {
     if (s.loading) return s.loading;
@@ -121,13 +123,16 @@
   const frame = now => {
     raf = 0;
     if (!running || !visible) return;
+    if ((now - start) / 1000 >= DUR && scenes[(idx + 1) % scenes.length].ready) {
+      const old = scenes[idx]; idx = (idx + 1) % scenes.length; start = now - (FADE * 1000);
+      host.dataset.scene = scenes[idx].k; free(old); load(scenes[(idx + 1) % scenes.length]);
+    }
     const t = (now - start) / 1000;
     const a = scenes[idx], b = scenes[(idx + 1) % scenes.length];
     if (!b.ready) load(b);
     const fadeStart = DUR - FADE;
     let mixAB = 0, tB = 0;
     if (t > fadeStart && b.ready) { mixAB = Math.min(1, (t - fadeStart) / FADE); tB = (t - fadeStart) / DUR; }
-    if (t >= DUR && b.ready) { idx = (idx + 1) % scenes.length; start = now - (FADE * 1000); load(scenes[(idx + 1) % scenes.length]); }
     px += (tx - px) * 0.05; py += (ty - py) * 0.05;
     bind(a, 0, 1); bind(b.ready ? b : a, 2, 3);
     gl.uniform2f(u.sizeA, a.size[0], a.size[1]); gl.uniform2f(u.sizeB, (b.ready ? b : a).size[0], (b.ready ? b : a).size[1]);
@@ -135,6 +140,7 @@
     gl.uniform1f(u.tA, Math.min(1, t / DUR)); gl.uniform1f(u.tB, tB);
     gl.uniform1f(u.dirA, a.dir); gl.uniform1f(u.dirB, b.dir);
     gl.uniform1f(u.swayA, a.sway); gl.uniform1f(u.swayB, b.sway);
+    gl.uniform1f(u.strA, a.str); gl.uniform1f(u.strB, b.str);
     gl.uniform1f(u.mixAB, mixAB); gl.uniform2f(u.ptr, px, py);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     raf = requestAnimationFrame(frame);
@@ -145,7 +151,7 @@
   document.addEventListener('visibilitychange', () => { running = !document.hidden; go(); });
 
   load(scenes[0]).then(() => {
-    host.classList.add('is-ready');
+    host.classList.add('is-ready'); host.dataset.scene = scenes[0].k;
     start = performance.now(); go();
     load(scenes[1]);
   }).catch(() => host.classList.add('is-static'));

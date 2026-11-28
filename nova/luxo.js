@@ -92,6 +92,33 @@
     if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
   });
 
+  /* ---------- Efeitos Spell: Pop Button, Signature, Perspective Book ---------- */
+  // assinatura também no rodapé de todas as páginas
+  document.querySelectorAll('.lx-footer-cta h2').forEach(h => {
+    if (h.parentElement.querySelector('.lx-signature')) return;
+    h.insertAdjacentHTML('afterend', '<svg class="lx-signature" viewBox="0 0 320 48" aria-hidden="true"><path pathLength="1" d="M6 30 C46 8, 86 44, 134 26 S 206 8, 238 26"/><path pathLength="1" d="M238 26 C254 36, 274 36, 286 24 C296 14, 286 6, 276 14 C266 24, 290 40, 314 30"/><path pathLength="1" d="M70 38 C110 46, 160 46, 196 38"/></svg>');
+  });
+  if ('IntersectionObserver' in window) {
+    const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-drawn'); sio.unobserve(e.target); } }), { threshold: 0.6 });
+    document.querySelectorAll('.lx-signature').forEach(s => reduce ? s.classList.add('is-drawn') : sio.observe(s));
+    // livro do cardápio abre sozinho no celular quando aparece
+    if (!fine) {
+      const bio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-touch-open', e.isIntersecting)), { threshold: 0.55 });
+      document.querySelectorAll('.lx-book').forEach(b => bio.observe(b));
+    }
+  }
+  // Pop Button: brilho segue o mouse; no toque, onda a partir do dedo
+  document.addEventListener('pointermove', e => {
+    const b = e.target.closest && e.target.closest('.lx-btn'); if (!b || e.pointerType !== 'mouse') return;
+    const r = b.getBoundingClientRect(); b.style.setProperty('--mx', `${e.clientX - r.left}px`); b.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest && e.target.closest('.lx-btn'); if (!b || reduce) return;
+    const r = b.getBoundingClientRect(), s = document.createElement('span');
+    s.className = 'lx-ripple'; s.style.left = `${e.clientX - r.left}px`; s.style.top = `${e.clientY - r.top}px`;
+    b.appendChild(s); setTimeout(() => s.remove(), 650);
+  }, { passive: true });
+
   /* ---------- Cabeçalho: sólido ao rolar, some ao descer, volta ao subir ---------- */
   const header = document.querySelector('.lx-header');
   const wa = document.querySelector('.lx-wa');
@@ -119,10 +146,24 @@
     ScrollTrigger.config({ ignoreMobileResize: true });
     gsap.defaults({ ease: 'expo.out', duration: 1.2 });
 
-    // Lenis só no computador (no toque, a rolagem nativa é melhor)
-    if (fine && window.Lenis && innerWidth > 1024) {
-      lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+    // Lenis em todos os aparelhos: no celular usa syncTouch, que dá ao dedo a mesma inércia suave do computador
+    // e mantém as seções fixadas (pins) estáveis no iPhone, sem pulos da barra do Safari.
+    if (window.Lenis) {
+      lenis = new Lenis(fine
+        ? { lerp: 0.085, wheelMultiplier: 0.9 }
+        : { lerp: 0.1, syncTouch: true, syncTouchLerp: 0.085, touchInertiaExponent: 1.6, touchMultiplier: 1 });
       lenis.on('scroll', ScrollTrigger.update);
+      window.LX.lenis = lenis;
+      // gavetas, modais e menus internos rolam por conta própria
+      document.querySelectorAll('.lx-menu, dialog, [data-sheet], [data-sheet-panel], .ix-guest-pop, [role="dialog"]').forEach(el => el.setAttribute('data-lenis-prevent', ''));
+      // quando algum componente trava a página (overflow hidden ou <dialog> aberto), a Lenis para junto
+      const syncLock = () => {
+        const locked = document.body.style.overflow === 'hidden' || document.documentElement.style.overflow === 'hidden' || !!document.querySelector('dialog[open]');
+        locked ? lenis.stop() : lenis.start();
+      };
+      new MutationObserver(syncLock).observe(document.body, { attributes: true, attributeFilter: ['style', 'class'] });
+      document.querySelectorAll('dialog').forEach(d => new MutationObserver(syncLock).observe(d, { attributes: true, attributeFilter: ['open'] }));
+      new MutationObserver(syncLock).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
       gsap.ticker.add(t => lenis.raf(t * 1000));
       gsap.ticker.lagSmoothing(0);
       document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => {

@@ -202,9 +202,9 @@
     if (man) {
       const s = SplitText.create(man, { type: 'words', wordsClass: 'w' });
       gsap.fromTo(s.words, { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1,
-        scrollTrigger: { trigger: man, start: 'top 82%', end: 'bottom 55%', scrub: true } });
+        scrollTrigger: { trigger: man, start: 'top 82%', end: 'bottom 55%', scrub: 0.6 } });
       gsap.fromTo('.ix-orn', { yPercent: 6, rotate: -4 }, { yPercent: -6, rotate: 4, ease: 'none',
-        scrollTrigger: { trigger: '.ix-manifesto', start: 'top bottom', end: 'bottom top', scrub: true } });
+        scrollTrigger: { trigger: '.ix-manifesto', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     }
 
     const pinBase = { anticipatePin: 1, invalidateOnRefresh: true };
@@ -288,7 +288,7 @@
       gsap.utils.toArray('.ix-cat').forEach(cat => {
         const fr = cat.querySelector('.ix-cat-frame'), img = fr.querySelector('img');
         gsap.set(fr, { clipPath: 'inset(0 10% 0 10%)' });
-        const st = { trigger: cat, start: 'top 85%', end: 'top 20%', scrub: true, invalidateOnRefresh: true };
+        const st = { trigger: cat, start: 'top 85%', end: 'top 20%', scrub: 0.6, invalidateOnRefresh: true };
         gsap.to(fr, { clipPath: 'inset(0 0% 0 0%)', ease: 'none', scrollTrigger: st });
         gsap.fromTo(img, { scale: 1.14 }, { scale: 1, ease: 'none', scrollTrigger: { ...st } });
       });
