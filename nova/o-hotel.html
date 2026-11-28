@@ -11,7 +11,7 @@
   <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=1" />
   <link rel="stylesheet" href="luxo.css?v=cinema-3" />
-  <link rel="stylesheet" href="pg-hotel.css?v=cinema-3" />
+  <link rel="stylesheet" href="pg-hotel.css?v=cinema-4" />
 </head>
 <body class="pg-hotel">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
@@ -108,30 +108,25 @@
   </div>
 </section>
 
-<section class="lx-section lx-sand ho-then" id="antigamente-hoje" aria-labelledby="ho-then-t">
+<section class="lx-section lx-sand ho-then ho-reforma" id="antigamente-hoje" aria-labelledby="ho-then-t">
   <div class="lx-wrap">
     <header class="ho-then-head">
-      <h2 class="lx-h2" id="ho-then-t" data-split>Duas épocas, uma única <em>experiência</em>.</h2>
-      <p class="lx-lead" data-fade>O Vila Nova do Príncipe conecta a delicadeza do casarão histórico à simplicidade da arquitetura contemporânea.</p>
+      <h2 class="lx-h2" id="ho-then-t" data-split>A reforma, <em>antes e depois</em>.</h2>
+      <p class="lx-lead" data-fade>Foram quatro anos e meio de obra para restaurar o casarão e erguer a ala contemporânea. Escolha um ambiente e veja como ele era.</p>
     </header>
-    <div class="ho-then-grid">
-      <figure class="ho-era ho-era--then">
-        <div class="lx-media" data-reveal><img src="assets/images/ambiente-2.webp" srcset="assets/images/ambiente-2-m.webp 1290w, assets/images/ambiente-2.webp 1703w" sizes="(max-width: 760px) 100vw, 60vw" alt="Salão do casarão com vigas e piso de madeira, mesa posta e portas ao fundo" width="1350" height="1800" loading="lazy" decoding="async" /></div>
-        <figcaption>
-          <span class="lx-label">Antigamente</span>
-          <h3 class="lx-h3">Uma casa ligada à memória de Caetité.</h3>
-          <p>Antes de se tornar hotel, o casarão já integrava a paisagem da Praça da Catedral. Sua preservação manteve elementos arquitetônicos e referências que ajudam a contar a história da cidade.</p>
-        </figcaption>
+    <ul class="rf-tabs" role="tablist" aria-label="Ambientes da reforma"><li><button type="button" role="tab" id="rf-tab-fachada" aria-controls="rf-stage" aria-selected="true" data-rf="fachada">Fachada do casarão</button></li><li><button type="button" role="tab" id="rf-tab-recepcao" aria-controls="rf-stage" aria-selected="false" data-rf="recepcao" tabindex="-1">Recepção</button></li><li><button type="button" role="tab" id="rf-tab-jardim" aria-controls="rf-stage" aria-selected="false" data-rf="jardim" tabindex="-1">Jardim externo</button></li><li><button type="button" role="tab" id="rf-tab-piscina" aria-controls="rf-stage" aria-selected="false" data-rf="piscina" tabindex="-1">Área da piscina</button></li><li><button type="button" role="tab" id="rf-tab-piscina-2" aria-controls="rf-stage" aria-selected="false" data-rf="piscina-2" tabindex="-1">Deck da piscina</button></li><li><button type="button" role="tab" id="rf-tab-bar" aria-controls="rf-stage" aria-selected="false" data-rf="bar" tabindex="-1">Bar da piscina</button></li><li><button type="button" role="tab" id="rf-tab-area-externa" aria-controls="rf-stage" aria-selected="false" data-rf="area-externa" tabindex="-1">Área externa</button></li><li><button type="button" role="tab" id="rf-tab-quarto" aria-controls="rf-stage" aria-selected="false" data-rf="quarto" tabindex="-1">Quarto 09</button></li><li><button type="button" role="tab" id="rf-tab-anexo" aria-controls="rf-stage" aria-selected="false" data-rf="anexo" tabindex="-1">Prédio anexo</button></li></ul>
+    <div class="rf-stage" id="rf-stage" role="tabpanel" aria-live="polite" data-rf-stage>
+      <figure class="rf-side rf-before">
+        <div class="rf-frame"><img src="assets/images/reforma/fachada-antes.webp" alt="Fachada do casarão antes da reforma" loading="lazy" decoding="async" data-rf-img="antes" /></div>
+        <figcaption><span class="lx-label">Antes</span></figcaption>
       </figure>
-      <figure class="ho-era ho-era--now">
-        <div class="lx-media" data-reveal><img src="assets/images/predio.webp" srcset="assets/images/predio-m.webp 1290w, assets/images/predio.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio contemporâneo do hotel, de quatro pavimentos, sob o céu azul" width="1350" height="1800" loading="lazy" decoding="async" /></div>
-        <figcaption>
-          <span class="lx-label">Hoje</span>
-          <h3 class="lx-h3">Patrimônio em uso, com conforto atual.</h3>
-          <p>O restauro e a ampliação transformaram a casa em uma hospedagem completa. As alas histórica e contemporânea convivem com naturalidade, reunindo conforto, design, objetos de época e artesanato regional.</p>
-        </figcaption>
+      <figure class="rf-side rf-after">
+        <div class="rf-frame"><img src="assets/images/reforma/fachada-depois.webp" alt="Fachada do casarão depois da reforma" loading="lazy" decoding="async" data-rf-img="depois" /></div>
+        <figcaption><span class="lx-label">Depois</span></figcaption>
       </figure>
+      <button class="rf-toggle" type="button" aria-pressed="false" data-rf-toggle><span>Ver depois</span></button>
     </div>
+    <p class="rf-note">Registros do período da obra, feitos pela equipe do hotel.</p>
   </div>
 </section>
 
@@ -192,6 +187,6 @@
   <script src="assets/vendor/SplitText.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
   <script src="luxo.js?v=cinema-3" defer></script>
-  <script src="pg-hotel.js?v=cinema-3" defer></script>
+  <script src="pg-hotel.js?v=cinema-4" defer></script>
 </body>
 </html>

@@ -39,3 +39,44 @@ LX.onReady((gsap, ScrollTrigger) => {
   // a foto da moldura começa um pouco ampliada (o clip-path abre e o zoom assenta)
   gsap.set('.ho-step-fig img', { scale: 1.18 });
 });
+
+/* Reforma: antes e depois (abas + alternância no celular) */
+(() => {
+  const stage = document.querySelector('[data-rf-stage]'); if (!stage) return;
+  const tabs = [...document.querySelectorAll('[data-rf]')];
+  const imgA = stage.querySelector('[data-rf-img="antes"]'), imgD = stage.querySelector('[data-rf-img="depois"]');
+  const toggle = stage.querySelector('[data-rf-toggle]');
+  const names = Object.fromEntries(tabs.map(t => [t.dataset.rf, t.textContent]));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // pré-carrega as fotos para a troca ficar instantânea
+  tabs.forEach(t => ['antes', 'depois'].forEach(f => { const i = new Image(); i.src = `assets/images/reforma/${t.dataset.rf}-${f}.webp`; }));
+  const show = k => {
+    tabs.forEach(t => { const on = t.dataset.rf === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+    stage.setAttribute('aria-labelledby', `rf-tab-${k}`);
+    const apply = () => {
+      imgA.src = `assets/images/reforma/${k}-antes.webp`; imgA.alt = `${names[k]} antes da reforma`;
+      imgD.src = `assets/images/reforma/${k}-depois.webp`; imgD.alt = `${names[k]} depois da reforma`;
+      stage.classList.remove('show-after'); toggle.setAttribute('aria-pressed', 'false'); toggle.firstElementChild.textContent = 'Ver depois';
+      requestAnimationFrame(() => stage.classList.remove('is-swapping'));
+    };
+    if (reduce) return apply();
+    stage.classList.add('is-swapping'); setTimeout(apply, 420);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => { if (t.getAttribute('aria-selected') !== 'true') show(t.dataset.rf); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' }); });
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+      e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click();
+    });
+  });
+  toggle.addEventListener('click', () => {
+    const on = !stage.classList.contains('show-after');
+    stage.classList.toggle('show-after', on); toggle.setAttribute('aria-pressed', on);
+    toggle.firstElementChild.textContent = on ? 'Ver antes' : 'Ver depois';
+  });
+  // arrastar para o lado no celular também alterna antes/depois
+  let x0 = null;
+  stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { const want = dx < 0; if (want !== stage.classList.contains('show-after')) toggle.click(); } }, { passive: true });
+})();
