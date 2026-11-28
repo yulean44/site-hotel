@@ -6,7 +6,7 @@
   const filters = [...document.querySelectorAll('.gl-filter')];
   const status = document.querySelector('[data-gl-status]');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const labels = { todas: 'todas as fotos', casarao: 'Casarão', quartos: 'Quartos', piscina: 'Piscina', cafe: 'Café', detalhes: 'Detalhes' };
+  const labels = { todas: 'todas as fotos', casarao: 'Casarão', quartos: 'Quartos', piscina: 'Piscina', cafe: 'Café e restaurante', detalhes: 'Detalhes' };
   let current = 'todas', timer = 0;
 
   /* ---------- filtros ---------- */
