@@ -74,6 +74,16 @@
     menu.addEventListener('transitionend', () => { if (!menu.classList.contains('is-open')) { cancelAnimationFrame(raf); raf = 0; } });
   }
 
+  /* ---------- Vídeo de abertura: garante autoplay no iPhone e pausa fora da tela ---------- */
+  document.querySelectorAll('[data-hero-video]').forEach(v => {
+    v.muted = true; v.setAttribute('muted', '');
+    const tryPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    tryPlay();
+    document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => e.isIntersecting ? tryPlay() : v.pause()).observe(v);
+    if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
+  });
+
   /* ---------- Cabeçalho: sólido ao rolar, some ao descer, volta ao subir ---------- */
   const header = document.querySelector('.lx-header');
   const wa = document.querySelector('.lx-wa');
@@ -162,7 +172,7 @@
 
     // herói das páginas internas: imagem desce mais devagar que o texto
     document.querySelectorAll('.lx-page-hero').forEach(hero => {
-      const m = hero.querySelector('.lx-page-hero-media img, .lx-page-hero-media video');
+      const m = hero.querySelector('.lx-page-hero-media img'); // vídeo fica parado: mover o vídeo causa tremor no iPhone
       if (m) {
         gsap.fromTo(m, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.2 });
         gsap.to(m, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
