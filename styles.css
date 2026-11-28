@@ -2262,3 +2262,111 @@ body.fasano-shell{background:var(--menu-cream)}
     scroll-behavior:smooth;
   }
 }
+
+/* ==========================================================
+   Camada de acabamento 2026-11 (referências: Spell UI + Inspora)
+   ========================================================== */
+:root{
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);
+  --font-display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --font-body:"Manrope",Arial,Helvetica,sans-serif;
+  accent-color:var(--blue);
+}
+html{scroll-behavior:auto}
+body,.home-page,body.fasano-shell{font-family:var(--font-body)}
+h1,h2,h3,.category-cards span,.site-footer span,.info-cards h3,.included-list h3{font-family:var(--font-display)!important;font-weight:500;letter-spacing:-0.01em}
+h1,h2{text-wrap:balance}
+p{text-wrap:pretty}
+
+/* Detalhes que o navegador desenha */
+::selection{background:var(--blue);color:var(--paper)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+a{text-underline-offset:.22em}
+html{scrollbar-color:rgba(11,51,71,.38) var(--paper)}
+.price,.room-prices dd,output{font-variant-numeric:tabular-nums}
+
+/* Cabeçalho que se compacta ao rolar (navegação que se transforma) */
+.site-header{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,min-height .3s var(--ease-out),padding .3s var(--ease-out)}
+.site-header.is-compact{min-height:68px;padding-top:8px;padding-bottom:8px}
+.site-header .brand img{transition:filter .2s ease,transform .3s var(--ease-out);transform-origin:left center}
+.site-header.is-compact .brand img{transform:scale(.82)}
+
+/* Pressionáveis: resposta física ao toque (Pop Button) */
+.reserve-pill,.room-details-button,.room-reserve-link,.home-booking button,.menu-toggle,.contact-row a,.map-link,.pop-button,.room-gallery-control,.room-modal-close,.guest-stepper-controls button{
+  transition:transform 160ms var(--ease-out),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.reserve-pill:active,.room-details-button:active,.room-reserve-link:active,.home-booking button:active,.menu-toggle:active,.contact-row a:active,.map-link:active,.pop-button:active,.room-gallery-control:active,.room-modal-close:active,.guest-stepper-controls button:active{transform:scale(.97)}
+
+/* Pop Button: botão principal com brilho que segue o ponteiro */
+.pop-button,.room-details-button,.room-reserve-link,.home-booking button[type="submit"]{position:relative;isolation:isolate;overflow:hidden}
+.pop-button::before,.room-details-button::before,.room-reserve-link::before,.home-booking button[type="submit"]::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(120px circle at var(--mx,50%) var(--my,50%),rgba(255,253,248,.28),transparent 70%);
+  transition:opacity .25s ease;
+}
+.pop-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;color:var(--paper);background:var(--blue);font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}
+
+/* Revelação de fotos com clip-path (substitui o fade em todas as seções) */
+.reveal,.reveal.is-visible{opacity:1;transform:none}
+.js-motion .clip-reveal img{clip-path:inset(0 0 100% 0);transform:scale(1.08);transition:clip-path .9s var(--ease-out) var(--reveal-delay,0ms),transform 1.2s var(--ease-out) var(--reveal-delay,0ms)}
+.js-motion .clip-reveal.is-in img{clip-path:inset(0 0 0 0);transform:scale(1)}
+.js-motion .category-cards a.clip-reveal span,.js-motion .category-cards a.clip-reveal small{opacity:0;transform:translateY(8px);transition:opacity .5s ease calc(var(--reveal-delay,0ms) + 300ms),transform .6s var(--ease-out) calc(var(--reveal-delay,0ms) + 300ms)}
+.js-motion .category-cards a.clip-reveal.is-in span,.js-motion .category-cards a.clip-reveal.is-in small{opacity:1;transform:none}
+
+/* Hover só com mouse */
+.category-cards a:hover img,.image-grid figure:hover img,.mosaic-grid figure:hover img,.category-nav a:hover{transform:none}
+@media (hover:hover) and (pointer:fine){
+  .pop-button:hover::before,.room-details-button:hover::before,.room-reserve-link:hover::before,.home-booking button[type="submit"]:hover::before{opacity:1}
+  .js-motion .category-cards a.is-in:hover img,.image-grid figure:hover img,.js-motion .mosaic-grid figure.is-in:hover img{transform:scale(1.03);transition:transform .6s var(--ease-out)}
+  .category-cards a{transition:transform .3s var(--ease-out)}
+  .category-cards a:hover{transform:translateY(-2px)}
+  .category-nav a:hover{transform:translateY(-1px)}
+  .reserve-pill:hover{background:var(--paper);color:var(--blue);border-color:var(--paper)}
+  .site-header.scrolled .reserve-pill:hover{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+}
+
+/* Light Rays: luz do sol filtrada pela pérgola, só no topo da página inicial */
+.fasano-home-hero{position:relative;overflow:hidden}
+.hero-light-rays{position:absolute;inset:-20% -10% auto -10%;height:120%;z-index:1;pointer-events:none;mix-blend-mode:soft-light;opacity:.55;
+  background:repeating-conic-gradient(from 200deg at 18% -8%,rgba(255,244,214,.0) 0deg,rgba(255,244,214,.55) 3deg,rgba(255,244,214,0) 7deg,rgba(255,244,214,0) 12deg);
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 18% 0%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 70% 80% at 18% 0%,#000 10%,transparent 70%);
+  animation:rays-drift 18s linear infinite alternate}
+@keyframes rays-drift{from{transform:rotate(-1.5deg) translateX(-1%)}to{transform:rotate(1.5deg) translateX(1%)}}
+.home-hero-shade{z-index:1}
+.home-location,.home-booking{z-index:2}
+
+/* Signature: ornamento que se desenha como um traço de caneta */
+.signature-flourish{display:block;width:min(260px,60%);height:auto;margin-top:26px;color:var(--gold)}
+.signature-flourish path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.signature-flourish.is-drawn path{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s var(--ease-in-out)}
+.signature-flourish.is-drawn path:nth-child(2){transition-delay:.35s}
+.signature-flourish.is-drawn path:nth-child(3){transition-delay:.55s}
+
+/* Tarifas por categoria (dados do material de divulgação do hotel) */
+.room-prices{display:grid;width:100%;max-width:440px;align-self:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:22px 0 16px;background:var(--line);border:1px solid var(--line)}
+.room-prices div{padding:12px 14px;background:var(--white)}
+.room-prices dt{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+.room-prices dd{margin:4px 0 0;font-family:var(--font-display);font-size:26px;line-height:1;color:var(--blue)}
+.room-prices-note{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Toast da recepção (toast proativo) */
+.concierge-toast{position:fixed;z-index:60;right:clamp(12px,3vw,28px);bottom:clamp(12px,3vw,28px);display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;width:min(380px,calc(100vw - 24px));padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white);
+  box-shadow:0 18px 40px -12px rgba(7,31,45,.28),0 2px 6px rgba(7,31,45,.06);
+  opacity:0;transform:translateY(16px) scale(.97);transform-origin:bottom right;
+  transition:opacity .2s ease,transform .2s var(--ease-out)}
+.concierge-toast.is-open{opacity:1;transform:none;transition:opacity .35s ease,transform .4s var(--ease-drawer)}
+.concierge-toast img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:var(--paper-2);padding:4px}
+.concierge-toast strong{display:block;font-family:var(--font-display);font-size:20px;font-weight:600;color:var(--blue)}
+.concierge-toast p{margin:2px 0 12px;font-size:14px;color:var(--muted)}
+.concierge-close{width:32px;height:32px;margin:-6px -6px 0 0;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:22px;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.concierge-close:hover{background:var(--paper-2);color:var(--blue)}}
+@media (max-width:520px){.concierge-toast{grid-template-columns:1fr auto}.concierge-toast img{display:none}.concierge-toast .pop-button{width:100%}}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-light-rays{animation:none}
+  .js-motion .clip-reveal img,.js-motion .clip-reveal span,.js-motion .clip-reveal small{clip-path:none!important;opacity:1!important;transform:none!important;transition:none!important}
+  .concierge-toast,.concierge-toast.is-open{transform:none}
+  .site-header .brand img{transition:none}
+}

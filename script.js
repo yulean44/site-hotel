@@ -568,24 +568,7 @@ if (toggle && nav && header) {
   });
 }
 
-document.querySelectorAll('main > section:not(.fasano-home-hero)').forEach(section => section.classList.add('reveal'));
-
-const revealSections = document.querySelectorAll('.reveal');
-
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.06, rootMargin: '0px 0px -5% 0px' });
-
-  revealSections.forEach(section => observer.observe(section));
-} else {
-  revealSections.forEach(section => section.classList.add('is-visible'));
-}
+// Fade-in por seção removido (2026-11): o movimento de entrada agora fica em motion.js, só nas fotos.
 
 window.addEventListener('scroll', syncHeader, { passive: true });
 window.addEventListener('resize', scrollActiveNav, { passive: true });
