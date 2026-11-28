@@ -238,3 +238,46 @@ html.lx-motion [data-fade]{opacity:0;transform:translateY(24px)}
   .lx-menu-list a{font-size:clamp(32px,9vw,46px);gap:16px}
   .lx-menu-list a:active span{color:var(--gold-soft)}
 }
+
+/* =========================================================
+   Efeitos inspirados no Spell UI (spell.sh)
+   ========================================================= */
+/* Pop Button: brilho que segue o ponteiro + resposta física no toque */
+.lx-btn::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(255,253,248,.35),transparent 70%);transition:opacity .25s ease}
+@media (hover:hover) and (pointer:fine){.lx-btn:hover::before{opacity:1}}
+.lx-ripple{position:absolute;z-index:-1;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:rgba(205,180,143,.45);pointer-events:none;transform:scale(0);animation:lx-ripple .6s var(--ease-out) forwards}
+@keyframes lx-ripple{to{transform:scale(40);opacity:0}}
+
+/* Signature: traço de caneta que se desenha */
+.lx-signature{display:block;width:min(320px,70%);height:auto;margin:28px auto 0;color:var(--gold)}
+.lx-signature path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.lx-signature.is-drawn path{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s var(--ease-in-out)}
+.lx-signature.is-drawn path:nth-child(2){transition-delay:.35s}
+.lx-signature.is-drawn path:nth-child(3){transition-delay:.6s}
+.lx-footer .lx-signature{color:var(--gold-soft);margin:6px auto 0}
+
+/* Light Rays: luz do sol filtrada (aparece nas cenas de dia da abertura) */
+.lx-rays{position:absolute;inset:-25% -10% auto -10%;height:130%;z-index:1;pointer-events:none;mix-blend-mode:soft-light;opacity:0;transition:opacity 1.6s ease;
+  background:repeating-conic-gradient(from 200deg at 22% -6%,rgba(255,244,214,0) 0deg,rgba(255,244,214,.6) 3deg,rgba(255,244,214,0) 7deg,rgba(255,244,214,0) 12deg);
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 22% 0%,#000 10%,transparent 70%);mask-image:radial-gradient(ellipse 70% 80% at 22% 0%,#000 10%,transparent 70%);
+  animation:lx-rays 16s linear infinite alternate}
+[data-scene="piscina-dia"] .lx-rays,[data-scene="fachada"] .lx-rays,[data-scene="predio"] .lx-rays{opacity:.6}
+@keyframes lx-rays{from{transform:rotate(-1.5deg) translateX(-1%)}to{transform:rotate(1.5deg) translateX(1%)}}
+
+/* Perspective Book: o cardápio vira um livro 3D que abre levemente */
+.lx-book{display:block;perspective:1400px}
+.lx-book-inner{position:relative;display:block;transform-style:preserve-3d;transform:rotateY(-18deg) rotateX(4deg);transition:transform .7s var(--ease-out)}
+.lx-book-cover{position:relative;z-index:2;display:block;width:100%;height:auto;border-radius:2px 6px 6px 2px;transform-origin:left center;transition:transform .8s var(--ease-out);box-shadow:inset 4px 0 0 rgba(0,0,0,.18),18px 26px 40px -18px rgba(6,32,46,.55)}
+.lx-book-pages{position:absolute;inset:3% 2% 3% 6%;z-index:1;background:repeating-linear-gradient(90deg,#f7f1e4 0 2px,#e9e0cf 2px 3px);border-radius:2px 5px 5px 2px;transform:translateZ(-14px)}
+@media (hover:hover) and (pointer:fine){
+  .lx-book:hover .lx-book-inner{transform:rotateY(-6deg) rotateX(2deg)}
+  .lx-book:hover .lx-book-cover{transform:rotateY(-22deg)}
+}
+.lx-book.is-touch-open .lx-book-inner{transform:rotateY(-6deg) rotateX(2deg)}
+.lx-book.is-touch-open .lx-book-cover{transform:rotateY(-22deg)}
+
+@media (prefers-reduced-motion:reduce){
+  .lx-rays{animation:none}
+  .lx-signature path{stroke-dashoffset:0!important;transition:none}
+  .lx-book-inner,.lx-book-cover{transition:none}
+}

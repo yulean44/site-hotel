@@ -32,7 +32,7 @@ LX.onReady((gsap, ScrollTrigger) => {
 
       // parallax leve da foto dentro da moldura
       gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none',
-        scrollTrigger: { trigger: step, start: 'top bottom', end: 'bottom top', scrub: true } });
+        scrollTrigger: { trigger: step, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     });
   });
 
