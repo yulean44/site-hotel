@@ -56,13 +56,14 @@
     
     <section class="ix-hero lx-page-hero" data-hero aria-label="Abertura">
       <div class="lx-page-hero-media">
-        <video autoplay muted loop playsinline preload="auto" poster="assets/images/hero-slides/piscina.webp" aria-hidden="true">
+        <video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/images/hero-slides/piscina.webp" aria-hidden="true" data-hero-video>
           <source src="assets/video/hotel-vila-nova-abertura-mobile.mp4" type="video/mp4" media="(max-width: 760px)" />
           <source src="assets/video/hotel-vila-nova-abertura.mp4" type="video/mp4" />
         </video>
       </div>
       <div class="ix-hero-copy">
         <h1 data-split>Um casarão do século XIX no coração de <em>Caetité</em>.</h1>
+        <a class="lx-btn lx-btn--light ix-hero-cta" href="https://wa.me/5577981021991?text=Ol%C3%A1%2C%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe!%20Gostaria%20de%20consultar%20disponibilidade." target="_blank" rel="noopener"><span class="lx-btn-fill"></span>Consultar disponibilidade</a>
         <form class="lx-booking ix-booking" data-fade data-booking novalidate>
           <label><span>Entrada</span><input type="date" name="entrada" required /></label>
           <label><span>Saída</span><input type="date" name="saida" required /></label>

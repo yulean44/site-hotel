@@ -1,10 +1,17 @@
 /* Página inicial — Cinema */
 .pg-index em{font-style:italic;font-weight:500}
 .ix-hero{align-items:end}
-.ix-hero .lx-page-hero-media video{height:100%}
-.ix-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.5) 0%,rgba(6,32,46,.1) 35%,rgba(6,32,46,.35) 60%,rgba(6,32,46,.9) 100%)}
-.ix-hero-copy{position:relative;z-index:2;padding:0 var(--gutter) clamp(32px,5vw,64px);display:grid;gap:clamp(28px,4vw,56px)}
-.ix-hero h1{font-size:var(--fs-hero);max-width:13ch;line-height:.95}
+.ix-hero .lx-page-hero-media video{height:100%;will-change:auto;transform:none}
+.ix-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.42) 0%,rgba(6,32,46,0) 22%,rgba(6,32,46,0) 52%,rgba(6,32,46,.78) 86%,rgba(6,32,46,.9) 100%)}
+.ix-hero-copy{position:relative;z-index:2;padding:0 var(--gutter) clamp(28px,4vw,48px);display:grid;gap:clamp(20px,2.6vw,34px);justify-items:start}
+.ix-hero h1{font-size:clamp(40px,5.6vw,92px);max-width:17ch;line-height:1;text-shadow:0 2px 24px rgba(6,32,46,.35)}
+.ix-hero-cta{display:none}
+@media (max-width:760px){
+  .ix-hero h1{font-size:clamp(34px,9.6vw,44px);max-width:14ch}
+  .ix-booking{display:none}
+  .ix-hero-cta{display:inline-flex;width:100%}
+  .ix-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.45) 0%,rgba(6,32,46,0) 20%,rgba(6,32,46,0) 50%,rgba(6,32,46,.85) 100%)}
+}
 .ix-hero h1 em{color:var(--gold-soft)}
 .ix-booking{max-width:880px;position:relative}
 .ix-booking-msg{grid-column:1/-1;font-size:13px;color:var(--gold-soft);padding:0 20px;min-height:0;background:rgba(6,32,46,.25)}
