@@ -1,4 +1,4 @@
-/* Café e restaurante — fotos reveladas em sequência; deriva suave dos mosaicos (celular: amplitude menor) */
+/* Café e restaurante — fotos reveladas em sequência */
 LX.onReady((gsap, ScrollTrigger) => {
   if (!gsap) return;
   const photos = gsap.utils.toArray('.cf-ph');
@@ -15,12 +15,6 @@ LX.onReady((gsap, ScrollTrigger) => {
     // hero: foto menor deriva mais que a grande
     gsap.to('.cf-hero-b', { yPercent: desk ? -22 : -14, ease: 'none',
       scrollTrigger: { trigger: '.cf-hero', start: 'top top', end: 'bottom top', scrub: desk ? 0.6 : 0.3 } });
-    // mosaico do café: no celular, coluna esquerda e direita derivam em sentidos opostos
-    if (!desk) {
-      const mid = gsap.utils.toArray('.cf-mosaic .cf-ph').slice(1, -1);
-      mid.forEach((el, i) => gsap.fromTo(el, { y: i % 2 ? 6 : -6 }, { y: i % 2 ? -6 : 6, ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.3 } }));
-    }
     // pratos do restaurante: alternados, deriva leve
     gsap.utils.toArray('.cf-dish').forEach((el, i) => {
       const a = (desk ? 18 : 8) * (i % 2 ? -1 : 1);
