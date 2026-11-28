@@ -8,9 +8,9 @@
   <meta name="theme-color" content="#06202e" />
   <link rel="icon" href="assets/images/logo-hotel-vila-nova.png" />
   <link rel="preload" as="image" href="assets/images/profundidade/piscina-dia.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" />
+  <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts.css?v=1" />
   <link rel="stylesheet" href="luxo.css?v=cinema-3" />
   <link rel="stylesheet" href="pg-index.css?v=cinema-3" />
 </head>
@@ -44,7 +44,7 @@
         </ul>
       </nav>
       <div class="lx-menu-aside">
-        <div><strong>Endereço</strong>Praça da Catedral, Centro<br />Caetité · Bahia</div>
+        <div><strong>Endereço</strong>Praça da Catedral, 129, Centro<br />Caetité · Bahia</div>
         <div><strong>Reservas</strong><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></div>
         <div><strong>Restaurante</strong>O Príncipe, dentro do hotel</div>
       </div>
@@ -109,10 +109,10 @@
           <a class="lx-link" href="o-hotel.html" data-fade>Conhecer o hotel</a>
         </div>
         <div class="ix-casa-stack">
-          <figure class="ix-casa-fig"><img src="assets/images/fachada.webp" alt="Fachada do casarão do século XIX restaurado" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
-          <figure class="ix-casa-fig"><img src="assets/images/ambiente-4.webp" alt="Sala de estar do casarão com lustre de cristal e móveis de época" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
-          <figure class="ix-casa-fig"><img src="assets/images/ambiente.webp" alt="Ambiente interno com mobiliário de época" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
-          <figure class="ix-casa-fig"><img src="assets/images/varanda.webp" alt="Varanda do hotel" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
+          <figure class="ix-casa-fig"><img src="assets/images/fachada.webp" srcset="assets/images/fachada-m.webp 1290w, assets/images/fachada.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Fachada do casarão do século XIX restaurado" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+          <figure class="ix-casa-fig"><img src="assets/images/ambiente-4.webp" srcset="assets/images/ambiente-4-m.webp 1290w, assets/images/ambiente-4.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Sala de estar do casarão com lustre de cristal e móveis de época" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+          <figure class="ix-casa-fig"><img src="assets/images/ambiente.webp" srcset="assets/images/ambiente-m.webp 1290w, assets/images/ambiente.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Ambiente interno com mobiliário de época" width="1350" height="1800" loading="lazy" decoding="async" /></figure>
+          <figure class="ix-casa-fig"><img src="assets/images/varanda.webp" srcset="assets/images/varanda-m.webp 1290w, assets/images/varanda.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Varanda do hotel" width="1800" height="1350" loading="lazy" decoding="async" /></figure>
         </div>
       </div>
     </section>
@@ -122,7 +122,7 @@
         <h2 class="lx-h2" id="col-t" data-split>Vinte apartamentos, <em>três</em> jeitos de ficar</h2>
       </div>
       <article class="ix-cat" id="cat-standard">
-        <div class="ix-cat-frame"><img src="assets/images/quarto-3.webp" alt="Apartamento Standard com camas e armário antigo" width="1350" height="1800" loading="lazy" decoding="async" /></div>
+        <div class="ix-cat-frame"><img src="assets/images/quarto-3.webp" srcset="assets/images/quarto-3-m.webp 1290w, assets/images/quarto-3.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Apartamento Standard com camas e armário antigo" width="1350" height="1800" loading="lazy" decoding="async" /></div>
         <div class="ix-cat-info">
           <h3 class="lx-h2">Standard</h3>
           <p>Conforto simples, com detalhes de época.</p>
@@ -131,7 +131,7 @@
         </div>
       </article>
       <article class="ix-cat" id="cat-luxo">
-        <div class="ix-cat-frame"><img src="assets/images/quarto.webp" alt="Apartamento Luxo com cama de casal e sofá" width="1350" height="1800" loading="lazy" decoding="async" /></div>
+        <div class="ix-cat-frame"><img src="assets/images/quarto.webp" srcset="assets/images/quarto-m.webp 1290w, assets/images/quarto.webp 1587w" sizes="(max-width: 760px) 100vw, 60vw" alt="Apartamento Luxo com cama de casal e sofá" width="1350" height="1800" loading="lazy" decoding="async" /></div>
         <div class="ix-cat-info">
           <h3 class="lx-h2">Luxo</h3>
           <p>Mais espaço e um ambiente para ficar com calma.</p>
@@ -140,7 +140,7 @@
         </div>
       </article>
       <article class="ix-cat" id="cat-super-luxo">
-        <div class="ix-cat-frame"><img src="assets/images/quarto-2.webp" alt="Apartamento Super Luxo com porta para a varanda" width="1800" height="1350" loading="lazy" decoding="async" /></div>
+        <div class="ix-cat-frame"><img src="assets/images/quarto-2.webp" srcset="assets/images/quarto-2-m.webp 1290w, assets/images/quarto-2.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Apartamento Super Luxo com porta para a varanda" width="1800" height="1350" loading="lazy" decoding="async" /></div>
         <div class="ix-cat-info">
           <h3 class="lx-h2">Super Luxo</h3>
           <p>O apartamento mais amplo do hotel.</p>
@@ -157,9 +157,9 @@
         <div class="ix-dia-clock" aria-hidden="true"><span data-clock>06h</span></div>
         <div class="ix-dia-scenes">
           <figure class="ix-scene" data-time="06h"><img src="assets/images/novas/cafe-buffet-quadro.webp" alt="Buffet do café da manhã, com frutas, pães e frios sob um quadro de coelho e pratos decorativos na parede" width="1280" height="960" loading="lazy" decoding="async" /><figcaption><h3>Manhã</h3><p>O café começa cedo, com a casa ainda calma.</p></figcaption></figure>
-          <figure class="ix-scene" data-time="14h"><img src="assets/images/piscina-2.webp" alt="Piscina do hotel durante a tarde" width="1800" height="1350" loading="lazy" decoding="async" /><figcaption><h3>Tarde</h3><p>Piscina, sombra e nada para resolver.</p></figcaption></figure>
-          <figure class="ix-scene" data-time="17h"><img src="assets/images/varanda.webp" alt="Varanda do hotel no fim da tarde" width="1800" height="1350" loading="lazy" decoding="async" /><figcaption><h3>Fim de tarde</h3><p>A varanda é o lugar de esperar a luz baixar.</p></figcaption></figure>
-          <figure class="ix-scene" data-time="20h"><img src="assets/images/novas/piscina-noite.webp" alt="Piscina iluminada à noite, com a lua no céu e palmeiras ao redor" width="1932" height="2576" loading="lazy" decoding="async" /><figcaption><h3>Noite</h3><p>Jantar no restaurante O Príncipe e a piscina iluminada para fechar o dia.</p></figcaption></figure>
+          <figure class="ix-scene" data-time="14h"><img src="assets/images/piscina-2.webp" srcset="assets/images/piscina-2-m.webp 1290w, assets/images/piscina-2.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina do hotel durante a tarde" width="1800" height="1350" loading="lazy" decoding="async" /><figcaption><h3>Tarde</h3><p>Piscina, sombra e nada para resolver.</p></figcaption></figure>
+          <figure class="ix-scene" data-time="17h"><img src="assets/images/varanda.webp" srcset="assets/images/varanda-m.webp 1290w, assets/images/varanda.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Varanda do hotel no fim da tarde" width="1800" height="1350" loading="lazy" decoding="async" /><figcaption><h3>Fim de tarde</h3><p>A varanda é o lugar de esperar a luz baixar.</p></figcaption></figure>
+          <figure class="ix-scene" data-time="20h"><img src="assets/images/novas/piscina-noite.webp" srcset="assets/images/novas/piscina-noite-m.webp 1290w, assets/images/novas/piscina-noite.webp 1932w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina iluminada à noite, com a lua no céu e palmeiras ao redor" width="1932" height="2576" loading="lazy" decoding="async" /><figcaption><h3>Noite</h3><p>Jantar no restaurante O Príncipe e a piscina iluminada para fechar o dia.</p></figcaption></figure>
         </div>
       </div>
     </section>
@@ -167,7 +167,7 @@
     <section class="ix-exp lx-section" aria-labelledby="exp-t">
       <div class="lx-wrap ix-exp-grid">
         <h2 class="lx-h2 ix-exp-title" id="exp-t" data-split>Além do <em>quarto</em></h2>
-        <a class="ix-exp ix-exp--c" href="galeria.html"><div class="ix-exp-img"><img src="assets/images/ambiente-3.webp" alt="Detalhe de um ambiente do hotel" width="1350" height="1800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Galeria</span></span></a>
+        <a class="ix-exp ix-exp--c" href="galeria.html"><div class="ix-exp-img"><img src="assets/images/ambiente-3.webp" srcset="assets/images/ambiente-3-m.webp 1290w, assets/images/ambiente-3.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Detalhe de um ambiente do hotel" width="1350" height="1800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Galeria</span></span></a>
         <a class="ix-exp ix-exp--a" href="cafe-da-manha.html"><div class="ix-exp-img"><img src="assets/images/novas/sala-casarao.webp" alt="Salão do restaurante O Príncipe, com mesas de madeira e cortinas azuis" width="1086" height="1448" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Café e Restaurante</span></span></a>
         <a class="ix-exp ix-exp--b" href="noite-de-nupcias.html"><div class="ix-exp-img"><img src="assets/images/noite-de-nupcias/noite-06.jpg" alt="Velas e pétalas de rosa sobre a mesa, na Noite de Núpcias" width="1200" height="800" loading="lazy" decoding="async" /></div><span class="ix-exp-name"><span>Noite de Núpcias</span></span></a>
       </div>
@@ -176,12 +176,12 @@
     <section class="ix-galeria lx-dark" aria-label="Galeria de fotos">
       <div class="ix-gal-pin">
         <ul class="ix-gal-track">
-          <li class="g1"><img src="assets/images/piscina.webp" alt="Piscina cercada de verde" width="1350" height="1800" loading="lazy" decoding="async" /></li>
-          <li class="g2"><img src="assets/images/piscina-4.webp" alt="Piscina vista de outro ângulo" width="1800" height="1350" loading="lazy" decoding="async" /></li>
-          <li class="g3"><img src="assets/images/predio.webp" alt="Prédio do hotel visto de fora" width="1350" height="1800" loading="lazy" decoding="async" /></li>
-          <li class="g4"><img src="assets/images/ambiente-2.webp" alt="Ambiente com decoração clássica" loading="lazy" decoding="async" /></li>
-          <li class="g5"><img src="assets/images/novas/fachada-pergolado.webp" alt="Fachada do casarão com pérgola de madeira e placa do hotel" width="1932" height="2576" loading="lazy" decoding="async" /></li>
-          <li class="g6"><img src="assets/images/ambiente-4.webp" alt="Sala com móveis de época" width="1350" height="1800" loading="lazy" decoding="async" /></li>
+          <li class="g1"><img src="assets/images/piscina.webp" srcset="assets/images/piscina-m.webp 1290w, assets/images/piscina.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina cercada de verde" width="1350" height="1800" loading="lazy" decoding="async" /></li>
+          <li class="g2"><img src="assets/images/piscina-4.webp" srcset="assets/images/piscina-4-m.webp 1290w, assets/images/piscina-4.webp 1800w" sizes="(max-width: 760px) 100vw, 60vw" alt="Piscina vista de outro ângulo" width="1800" height="1350" loading="lazy" decoding="async" /></li>
+          <li class="g3"><img src="assets/images/predio.webp" srcset="assets/images/predio-m.webp 1290w, assets/images/predio.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio do hotel visto de fora" width="1350" height="1800" loading="lazy" decoding="async" /></li>
+          <li class="g4"><img src="assets/images/ambiente-2.webp" srcset="assets/images/ambiente-2-m.webp 1290w, assets/images/ambiente-2.webp 1703w" sizes="(max-width: 760px) 100vw, 60vw" alt="Ambiente com decoração clássica" loading="lazy" decoding="async" /></li>
+          <li class="g5"><img src="assets/images/novas/fachada-pergolado.webp" srcset="assets/images/novas/fachada-pergolado-m.webp 1290w, assets/images/novas/fachada-pergolado.webp 1932w" sizes="(max-width: 760px) 100vw, 60vw" alt="Fachada do casarão com pérgola de madeira e placa do hotel" width="1932" height="2576" loading="lazy" decoding="async" /></li>
+          <li class="g6"><img src="assets/images/ambiente-4.webp" srcset="assets/images/ambiente-4-m.webp 1290w, assets/images/ambiente-4.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Sala com móveis de época" width="1350" height="1800" loading="lazy" decoding="async" /></li>
           <li class="g7"><img src="assets/images/novas/sobremesa-crepe.webp" alt="Crepe com morangos e sorvete servido no restaurante O Príncipe" width="960" height="1280" loading="lazy" decoding="async" /></li>
           <li class="g8"><a class="lx-link" href="galeria.html">Ver galeria completa</a></li>
         </ul>
@@ -194,7 +194,7 @@
         <p class="lx-body" data-fade>No centro de Caetité, a poucos passos da igreja e da vida da cidade. O casarão fica de frente para a praça, e a recepção atende todos os dias pelo WhatsApp.</p>
         <a class="lx-btn lx-btn--primary" data-fade href="localizacao.html"><span class="lx-btn-fill"></span>Ver localização</a>
       </div>
-      <div class="ix-loc-media lx-media" data-reveal data-parallax><img src="assets/images/predio.webp" alt="Prédio do hotel na Praça da Catedral, em Caetité" width="1350" height="1800" loading="lazy" decoding="async" /></div>
+      <div class="ix-loc-media lx-media" data-reveal data-parallax><img src="assets/images/predio.webp" srcset="assets/images/predio-m.webp 1290w, assets/images/predio.webp 1350w" sizes="(max-width: 760px) 100vw, 60vw" alt="Prédio do hotel na Praça da Catedral, em Caetité" width="1350" height="1800" loading="lazy" decoding="async" /></div>
     </section>
 
   </main>
@@ -207,7 +207,7 @@
     </div>
     <div class="lx-footer-grid">
       <div><img src="assets/images/logo-hotel-vila-nova.png" alt="Hotel Vila Nova do Príncipe" /></div>
-      <div><strong>Endereço</strong><p>Praça da Catedral, Centro<br />Caetité · Bahia</p></div>
+      <div><strong>Endereço</strong><p>Praça da Catedral, 129, Centro<br />Caetité · Bahia</p></div>
       <div><strong>Contato</strong><ul><li><a href="https://wa.me/5577981021991" target="_blank" rel="noopener">WhatsApp (77) 98102-1991</a></li></ul></div>
       <div><strong>Navegue</strong><ul><li><a href="o-hotel.html">O Hotel</a></li><li><a href="acomodacoes.html">Acomodações</a></li><li><a href="cafe-da-manha.html">Café e Restaurante</a></li><li><a href="noite-de-nupcias.html">Noite de Núpcias</a></li><li><a href="galeria.html">Galeria</a></li><li><a href="localizacao.html">Localização</a></li></ul></div>
     </div>
