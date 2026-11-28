@@ -7,6 +7,7 @@
   <meta name="description" content="Hotel boutique em um casarão do século XIX restaurado na Praça da Catedral, em Caetité, Bahia. 20 apartamentos, piscina e o restaurante O Príncipe." />
   <meta name="theme-color" content="#06202e" />
   <link rel="icon" href="assets/images/logo-hotel-vila-nova.png" />
+  <link rel="preload" as="image" href="assets/images/profundidade/piscina-dia.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;700&display=swap" />
@@ -56,12 +57,10 @@
     
     <section class="ix-hero lx-page-hero" data-hero aria-label="Abertura">
       <div class="lx-page-hero-media">
-        <video autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="metadata" poster="assets/images/hero-slides/piscina.webp" aria-hidden="true" data-hero-video>
-          <source src="assets/video/hotel-vila-nova-abertura-mobile-hevc.mp4" type='video/mp4; codecs="hvc1"' media="(max-width: 760px)" />
-          <source src="assets/video/hotel-vila-nova-abertura-mobile.mp4" type="video/mp4" media="(max-width: 760px)" />
-          <source src="assets/video/hotel-vila-nova-abertura-hevc.mp4" type='video/mp4; codecs="hvc1"' />
-          <source src="assets/video/hotel-vila-nova-abertura.mp4" type="video/mp4" />
-        </video>
+        <div class="hero3d" data-hero3d aria-hidden="true">
+          <img class="hero3d-fallback" src="assets/images/profundidade/piscina-dia.webp" alt="" fetchpriority="high" decoding="async" />
+          <canvas></canvas>
+        </div>
       </div>
       <div class="ix-hero-copy">
         <h1 data-split>Um casarão do século XIX no coração de <em>Caetité</em>.</h1>
@@ -236,6 +235,7 @@
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/SplitText.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
+  <script src="hero3d.js?v=1" defer></script>
   <script src="luxo.js?v=cinema-1" defer></script>
   <script src="pg-index.js" defer></script>
 </body>
