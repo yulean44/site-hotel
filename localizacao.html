@@ -10,15 +10,18 @@
   <link rel="preload" href="assets/fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/manrope-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=1" />
-  <link rel="stylesheet" href="luxo.css?v=cinema-5" />
+  <link rel="stylesheet" href="luxo.css?v=cinema-6" />
   <link rel="stylesheet" href="pg-local.css?v=cinema-3" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <script>if('onpageswap' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('lx-vt')</script>
 </head>
 <body class="pg-local">
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
   <div class="lx-curtain" aria-hidden="true"><img src="assets/images/logo-hotel-vila-nova.png" alt="" /></div>
 
   <header class="lx-header">
-    <button class="lx-menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-open><i></i><span>Menu</span></button>
+    <button class="lx-menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu" data-menu-open><i></i><span>Menu</span></button>
     <a class="lx-logo" href="index.html" aria-label="Hotel Vila Nova do Príncipe, início"><img src="assets/images/logo-hotel-vila-nova.png" alt="Hotel Vila Nova do Príncipe" /></a>
     <div class="lx-header-cta">
       <a class="lx-btn lx-btn--ghost" href="https://wa.me/5577981021991?text=Ol%C3%A1%2C%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe!%20Gostaria%20de%20consultar%20disponibilidade." target="_blank" rel="noopener"><span class="lx-btn-fill"></span>Reservar</a>
@@ -78,7 +81,8 @@
     </div>
     <div class="lc-mapcol">
       <div class="lc-frame" data-reveal>
-        <iframe title="Mapa do Hotel Vila Nova do Príncipe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Pra%C3%A7a%20da%20Catedral%2C%20129%20-%20Centro%20-%20Caetit%C3%A9%20-%20Bahia%20-%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe&output=embed"></iframe>
+        <div class="lc-map" id="lc-map" role="region" aria-label="Mapa interativo com a localização do Hotel Vila Nova do Príncipe" data-lat="-14.0692" data-lng="-42.4867"></div>
+        <noscript><iframe title="Mapa do Hotel Vila Nova do Príncipe" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Pra%C3%A7a%20da%20Catedral%2C%20129%20-%20Centro%20-%20Caetit%C3%A9%20-%20Bahia%20-%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe&output=embed"></iframe></noscript>
       </div>
       <div class="lc-map-actions">
       <a class="lx-btn lx-btn--primary" href="https://www.google.com/maps/search/?api=1&query=Pra%C3%A7a%20da%20Catedral%2C%20129%20-%20Centro%20-%20Caetit%C3%A9%20-%20Bahia%20-%20Hotel%20Vila%20Nova%20do%20Pr%C3%ADncipe" target="_blank" rel="noopener"><span class="lx-btn-fill"></span>Abrir no Google Maps</a>
@@ -142,7 +146,8 @@
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/vendor/SplitText.min.js" defer></script>
   <script src="assets/vendor/lenis.min.js" defer></script>
-  <script src="luxo.js?v=cinema-5" defer></script>
+  <script src="luxo.js?v=cinema-6" defer></script>
+  <script src="pg-local.js?v=1" defer></script>
   
 </body>
 </html>

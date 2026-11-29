@@ -248,3 +248,8 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
 .ix-route{display:block;width:min(300px,90%);margin-top:clamp(24px,3vw,40px);color:var(--gold)}
 .ix-route path:first-child{stroke-dasharray:.012 .012}
 @media (max-width:760px){.ix-facade{width:72%}.ix-sunarc{width:140px}}
+
+/* Abertura 3D (Three.js): canvas dimensionado só por CSS; o renderer cuida da resolução interna */
+.hero3d canvas{display:block;touch-action:pan-y;transform:translateZ(0)}
+.hero3d.is-static .hero3d-fallback{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.hero3d-fallback{transform:none}}

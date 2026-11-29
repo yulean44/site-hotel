@@ -1,0 +1,22 @@
+name: Lighthouse CI
+
+on:
+  push:
+    branches: [redesign-cinema, main]
+  pull_request:
+    branches: [redesign-cinema, main]
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [lighthouserc.json, lighthouserc.desktop.json]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Lighthouse CI (${{ matrix.config }})
+        run: npx --yes @lhci/cli@0.14.x autorun --config=${{ matrix.config }}

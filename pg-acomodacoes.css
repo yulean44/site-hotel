@@ -131,3 +131,9 @@ html.ac-lock{overflow:hidden}
   .ac-dlg-count{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 98px)}
   .ac-dlg-top .ac-dlg-feats{display:none}
 }
+
+/* Comodidades animadas (Lottie, traço dourado). O SVG de traço continua como fallback até o Lottie carregar. */
+.ac-amen li[data-lottie]{--s:clamp(36px,3.2vw,46px);--k:1.5}
+.ac-amen .ac-lt{flex:none;width:calc(var(--s) * var(--k));height:calc(var(--s) * var(--k));margin:calc(var(--s) * (1 - var(--k)) / 2);margin-left:calc(var(--s) * (1 - var(--k)) / 2 + var(--s) * var(--k) * .115);color:var(--gold)}
+.ac-amen .ac-lt svg{display:block;width:100%;height:100%}
+@media (max-width:900px){.ac-amen li[data-lottie]{--k:1.3}}
