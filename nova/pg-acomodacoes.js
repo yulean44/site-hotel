@@ -278,7 +278,18 @@
 /* Comodidades: ícones Lottie (toca ao entrar na tela, repete no hover/toque). Sem JS ou sem lottie, ficam os SVGs. */
 (() => {
   const items = Array.from(document.querySelectorAll('.ac-amen li[data-lottie]'));
-  if (!items.length || !window.lottie) return;
+  if (!items.length) return;
+  // lottie_light (168 KB) só é baixado quando a lista de comodidades chega perto da tela
+  const needLib = () => window.lottie ? Promise.resolve() : new Promise(ok => {
+    const s = document.createElement('script'); s.src = 'assets/vendor/lottie_light.min.js'; s.onload = ok; s.onerror = ok; document.head.appendChild(s);
+  });
+  const wait = () => new Promise(ok => {
+    if (!('IntersectionObserver' in window)) return ok();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); ok(); } }, { rootMargin: '700px 0px' });
+    io.observe(items[0].parentElement);
+  });
+  wait().then(needLib).then(() => { if (window.lottie) start(); });
+  function start() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -326,4 +337,5 @@
       s.li.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') s.play(); });
     });
   });
+  }
 })();

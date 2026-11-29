@@ -74,7 +74,7 @@
 
   /* ---------- PWA: service worker (só https ou localhost; caminho relativo ao luxo.js) ---------- */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    const me = document.currentScript || document.querySelector('script[src*="luxo.js"]');
+    const me = document.currentScript || document.querySelector('script[src*="luxo"]');
     const swUrl = new URL('sw.js', me ? me.src : location.href).href;
     window.addEventListener('load', () => {
       navigator.serviceWorker.register(swUrl).then(() => navigator.serviceWorker.ready).then(() => {
@@ -113,34 +113,6 @@
     const t = document.createElement('span'); t.className = 'lx-menu-thumb'; t.setAttribute('aria-hidden', 'true');
     t.innerHTML = `<img src="${a.dataset.menuImg}" alt="" loading="lazy" decoding="async" />`;
     a.prepend(t);
-  });
-
-  // foto que segue o cursor sobre os itens do menu
-  const revealBox = document.querySelector('.lx-menu-reveal');
-  if (false && revealBox) { // desativado: o menu usa miniaturas fixas em todos os aparelhos
-    const img = revealBox.querySelector('img');
-    let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
-    const loop = () => {
-      cx += (x - cx) * 0.14; cy += (y - cy) * 0.14;
-      revealBox.style.transform = `translate3d(${cx + 40}px, ${cy - 40}px, 0) translate(-0%, -50%) rotate(${(x - cx) * 0.03}deg)`;
-      raf = requestAnimationFrame(loop);
-    };
-    menu.addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!raf) { cx = x; cy = y; loop(); } });
-    menu.querySelectorAll('[data-menu-img]').forEach(a => {
-      a.addEventListener('pointerenter', () => { img.src = a.dataset.menuImg; revealBox.classList.add('is-on'); });
-      a.addEventListener('pointerleave', () => revealBox.classList.remove('is-on'));
-    });
-    menu.addEventListener('transitionend', () => { if (!menu.classList.contains('is-open')) { cancelAnimationFrame(raf); raf = 0; } });
-  }
-
-  /* ---------- Vídeo de abertura: garante autoplay no iPhone e pausa fora da tela ---------- */
-  document.querySelectorAll('[data-hero-video]').forEach(v => {
-    v.muted = true; v.setAttribute('muted', '');
-    const tryPlay = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-    tryPlay();
-    document.addEventListener('touchstart', tryPlay, { once: true, passive: true });
-    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => e.isIntersecting ? tryPlay() : v.pause()).observe(v);
-    if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
   });
 
   /* ---------- Efeitos Spell: Pop Button, Signature, Perspective Book ---------- */

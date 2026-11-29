@@ -3,7 +3,8 @@
    Base comum a todas as páginas. Componentes de página vão no fim,
    cada um em um bloco com o nome da página.
    ========================================================= */
-@import url("assets/vendor/lenis.css");
+/* assets/vendor/lenis.css embutido aqui (evita uma requisição extra que bloqueava a renderização) */
+html.lenis,html.lenis body{height:auto;}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip;}.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch],.lenis [data-lenis-prevent-vertical],.lenis [data-lenis-prevent-horizontal]{overscroll-behavior:contain;}.lenis.lenis-smooth iframe{pointer-events:none;}.lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete;}
 
 :root{
   /* cor (OKLCH-equivalentes das cores antigas do hotel) */
@@ -137,12 +138,8 @@ p{text-wrap:pretty}
 .lx-menu-aside strong{display:block;margin-bottom:6px;color:var(--cream);font-size:var(--fs-label);letter-spacing:.22em;text-transform:uppercase}
 .lx-menu-foot{display:flex;justify-content:space-between;gap:20px;padding:22px var(--gutter);border-top:1px solid var(--line-dark);font-size:var(--fs-small);color:var(--muted-on-dark)}
 /* foto flutuante que segue o cursor (técnica Codrops ImageRevealHover) */
-.lx-menu-reveal{position:fixed;z-index:91;top:0;left:0;width:clamp(220px,20vw,320px);aspect-ratio:3/4;pointer-events:none;overflow:hidden;opacity:0;transform:translate3d(-50%,-50%,0) scale(.9);transition:opacity .3s ease,transform .5s var(--ease-out)}
-.lx-menu-reveal.is-on{opacity:1}
-.lx-menu-reveal img{width:100%;height:100%;object-fit:cover;transform:scale(1.25);transition:transform .9s var(--ease-out)}
-.lx-menu-reveal.is-on img{transform:scale(1)}
 @media (max-width:860px){.lx-menu-body{grid-template-columns:1fr;align-content:center}.lx-menu-aside{display:none}.lx-menu-foot{flex-direction:column}}
-@media (hover:none),(pointer:coarse){.lx-menu-reveal{display:none}}
+
 
 /* ---------- Cortina de transição entre páginas ---------- */
 .lx-curtain{position:fixed;z-index:150;inset:0;display:grid;place-items:center;background:var(--navy-deep);pointer-events:none;clip-path:inset(0 0 0 0)}
@@ -221,7 +218,6 @@ html.lx-motion [data-fade]{opacity:0;transform:translateY(24px)}
 }
 
 /* Menu no celular: miniatura de cada ambiente ao lado do item (equivalente ao efeito do cursor no computador) */
-.lx-menu-reveal{display:none!important}
 /* Miniatura fixa ao lado de cada item, igual no computador e no celular */
 @media all{
   .lx-menu-list a{align-items:center}
