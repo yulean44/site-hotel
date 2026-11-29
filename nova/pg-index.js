@@ -228,10 +228,12 @@
       const scenes = gsap.utils.toArray('.ix-scene');
       const clock = sec.querySelector('[data-clock]');
       const pin = sec.querySelector('.ix-dia-pin');
-      const bg = ['#fbf7ee', '#f0e4cc', '#c9a97f', '#06202e'];
+      const bg = ['#fbf7ee', '#f4e7c9', '#e8b27a', '#06202e'];
       const fg = ['#102c3c', '#102c3c', '#102c3c', '#fbf7ee'];
       gsap.set(pin, { backgroundColor: bg[0], color: fg[0] });
       gsap.set(scenes.slice(1), { autoAlpha: 0 });
+      const glow = sec.querySelector('.ix-dia-glow'), stars = sec.querySelector('.ix-dia-stars');
+      gsap.set([glow, stars], { opacity: 0 });
       const t = gsap.timeline({ defaults: { ease: 'none' },
         scrollTrigger: { ...pinBase, trigger: sec, start: 'top top', end: '+=' + endPct + '%', pin, scrub } });
       scenes.forEach((sc, i) => {
@@ -239,16 +241,33 @@
         if (i > 0) {
           t.to(scenes[i - 1], { autoAlpha: 0, scale: mobile ? 1 : 0.96, duration: 0.7 }, at - 0.4)
            .fromTo(sc, { autoAlpha: 0, scale: mobile ? 1 : 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.8 }, at - 0.4)
-           .to(pin, { backgroundColor: bg[i], color: fg[i], duration: 1 }, at - 0.6);
+           .to(pin, i < 3 ? { backgroundColor: bg[i], color: fg[i], duration: 1 } : { backgroundColor: '#3f5169', color: fg[i], duration: 0.7 }, at - 0.6);
         }
+        if (i === 3) t.to(pin, { backgroundColor: bg[3], duration: 0.8 }, at + 0.1);
         t.add(() => {}, at + 1.4);
       });
+      // céu: o horizonte esquenta até o fim de tarde, esfria e as estrelas aparecem
+      t.to(glow, { opacity: 0.35, duration: 1.2 }, 1.2).to(glow, { opacity: 1, duration: 1.6 }, 2.6)
+       .to(glow, { opacity: 0.4, duration: 1.2 }, 4.4).to(stars, { opacity: 1, duration: 1 }, 4.9);
+      // sol: percorre o arco junto com a rolagem (mesma linha do tempo, então nunca descola das horas)
+      const sun = sec.querySelector('.ix-sun'), sg = sec.querySelector('.ix-sun-glow'), arcPath = sec.querySelector('.ix-sunarc path:not(.ix-sunarc-h)');
+      const L = arcPath.getTotalLength();
+      const cols = ['#f2c46b', '#ee9a3c', '#e0713a'];
+      const mix = (a, b, k) => { const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = h(a), B = h(b); return '#' + A.map((v, j) => Math.round(v + (B[j] - v) * k).toString(16).padStart(2, '0')).join(''); };
+      const place = tt => {
+        const f = Math.max(0, Math.min(1, tt / 6.2)), pt = arcPath.getPointAtLength(L * f);
+        sun.setAttribute('cx', pt.x); sun.setAttribute('cy', pt.y); sg.setAttribute('cx', pt.x); sg.setAttribute('cy', pt.y);
+        const moon = f > 0.86; sun.classList.toggle('is-moon', moon);
+        sun.style.fill = moon ? '' : f < 0.5 ? mix(cols[0], cols[1], f / 0.5) : mix(cols[1], cols[2], (f - 0.5) / 0.36);
+        sg.style.opacity = moon ? 0.35 : 1;
+      };
+      place(0);
       const label = () => {
         const p = t.progress() * t.duration();
         const el = scenes[Math.max(0, Math.min(scenes.length - 1, Math.floor((p + 0.2) / 2)))];
         if (clock.textContent !== el.dataset.time) clock.textContent = el.dataset.time;
       };
-      t.eventCallback('onUpdate', label);
+      t.eventCallback('onUpdate', () => { label(); place(t.time()); });
     };
 
     // Galeria horizontal: pin + scrub
@@ -303,15 +322,3 @@
     });
   });
 })();
-
-/* Sol percorre o arco junto com as horas do "Um dia no hotel" */
-LX.onReady((gsap, ScrollTrigger) => {
-  const sun = document.querySelector('.ix-sun'), arcPath = document.querySelector('.ix-sunarc path:not(.ix-sunarc-h)');
-  if (!sun || !arcPath) return;
-  const L = arcPath.getTotalLength();
-  const place = p => { const pt = arcPath.getPointAtLength(L * p); sun.setAttribute('cx', pt.x); sun.setAttribute('cy', pt.y);
-    sun.classList.toggle('is-moon', p > 0.8); };
-  if (!gsap) return place(0.5);
-  ScrollTrigger.create({ trigger: '.ix-dia', start: 'top top', end: 'bottom bottom', scrub: 0.6, onUpdate: s => place(s.progress) });
-  place(0);
-});

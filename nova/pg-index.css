@@ -280,3 +280,29 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
   .ix-casa-text .lx-h2{font-size:30px!important}
   .ix-casa-text .ix-facade{max-width:120px!important}
 }
+
+/* Um dia no hotel: pôr do sol (céu que esquenta, sol no arco, estrelas à noite) */
+.ix-dia-sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ix-dia-sky i{position:absolute;inset:0;opacity:0}
+.ix-dia-glow{background:radial-gradient(130% 70% at 50% 108%,rgba(240,150,78,.95) 0%,rgba(244,184,108,.55) 38%,rgba(244,184,108,0) 72%)}
+.ix-dia-stars{background:
+  radial-gradient(1.4px 1.4px at 12% 18%,#fbf7ee 50%,transparent 52%),radial-gradient(1px 1px at 27% 8%,#fbf7ee 50%,transparent 52%),
+  radial-gradient(1.4px 1.4px at 41% 24%,#fbf7ee 50%,transparent 52%),radial-gradient(1px 1px at 58% 12%,#fbf7ee 50%,transparent 52%),
+  radial-gradient(1.4px 1.4px at 73% 6%,#fbf7ee 50%,transparent 52%),radial-gradient(1px 1px at 88% 20%,#fbf7ee 50%,transparent 52%),
+  radial-gradient(1px 1px at 6% 46%,#fbf7ee 50%,transparent 52%),radial-gradient(1.4px 1.4px at 34% 40%,#fbf7ee 50%,transparent 52%),
+  radial-gradient(1px 1px at 94% 52%,#fbf7ee 50%,transparent 52%)}
+.ix-dia-clock span{position:relative;z-index:1;display:block}
+.ix-dia-clock .ix-sunarc{color:inherit;overflow:visible;position:relative;z-index:0}
+.ix-dia-clock .ix-sunarc path:not(.ix-sunarc-h){stroke-opacity:.6;stroke-width:1.6}
+.ix-dia-clock .ix-sun{fill:#ee9a3c;filter:drop-shadow(0 0 7px rgba(238,154,60,.9));transition:none}
+.ix-dia-clock .ix-sun.is-moon{fill:#f3efe6;filter:drop-shadow(0 0 9px rgba(243,239,230,.8))}
+.ix-sun-glow{pointer-events:none}
+html:not(.lx-motion) .ix-dia-sky,html:not(.lx-motion) .ix-dia-clock{display:none}
+
+/* celular: galeria horizontal sem vazio acima/abaixo das fotos */
+@media (max-width:900px){
+  .ix-galeria{padding-block:40px}
+  .ix-gal-track{height:calc(80vw * 1.25 + 56px)}
+  .ix-gal-track li{width:80vw}
+  .ix-gal-track .g8{width:auto}
+}

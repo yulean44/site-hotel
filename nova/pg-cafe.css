@@ -68,3 +68,4 @@ html.lx-motion .cf-ph{clip-path:inset(0 0 100% 0)}
 .cf-cta-ph{grid-column:7/span 6;aspect-ratio:4/3}
 .cf-cta-ph img{object-position:50% 72%}
 @media (max-width:900px){.cf-cta-copy,.cf-cta-ph{grid-column:1/-1}}
+.cf-hero-copy .lx-link{display:inline-flex;align-items:center;min-height:44px}

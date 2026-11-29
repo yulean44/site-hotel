@@ -38,20 +38,12 @@ html.lx-motion .ho-step:nth-child(even) .ho-step-fig{clip-path:inset(0 100% 0 0)
   html.lx-motion .ho-step-fig,html.lx-motion .ho-step:nth-child(even) .ho-step-fig{clip-path:inset(0 100% 0 0)}
 }
 
-/* antigamente e hoje */
+/* reforma: cabeçalho */
 .pg-hotel .ho-then{padding-block:clamp(56px,6vw,96px)}
 .ho-then-head{display:grid;grid-template-columns:1.2fr .8fr;gap:var(--gutter);align-items:end;margin-bottom:clamp(28px,3.5vw,52px)}
 .ho-then-head h2{max-width:14ch}
 .ho-then-head .lx-lead{max-width:40ch;font-size:clamp(18px,1.5vw,22px)}
-.ho-then-grid{display:grid;grid-template-columns:6fr 5fr;gap:clamp(32px,6vw,100px);align-items:start}
-.ho-era .lx-media{aspect-ratio:4/3}
-.ho-era--now .lx-media{aspect-ratio:4/5}
-.ho-era figcaption{padding-top:22px;max-width:50ch}
-.ho-era figcaption .lx-label{color:var(--gold);font-size:13px}
-.ho-era figcaption h3{margin:10px 0 12px;font-size:clamp(30px,2.6vw,44px)}
-.ho-era figcaption p{color:var(--muted);font-size:clamp(17px,1.35vw,20px)}
 @media (max-width:900px){.ho-then-head{grid-template-columns:1fr;gap:18px}}
-@media (max-width:760px){.ho-then-grid{grid-template-columns:1fr;gap:44px}}
 
 /* memória */
 .ho-memory-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,100px);align-items:center}
@@ -122,3 +114,11 @@ html.lx-motion .ho-step:nth-child(even) .ho-step-fig{clip-path:inset(0 100% 0 0)
   .rf-toggle:active{transform:translateX(-50%) scale(.96)}
 }
 @media (prefers-reduced-motion:reduce){.rf-frame img{transition:none!important}}
+
+/* aud-a: título e subtítulo legíveis sobre a fachada clara */
+.pg-hotel .lx-page-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.5) 0%,rgba(6,32,46,.05) 28%,rgba(6,32,46,.4) 50%,rgba(6,32,46,.9) 100%)}
+.pg-hotel .lx-page-hero h1,.pg-hotel .lx-page-hero p{text-shadow:0 2px 22px rgba(6,32,46,.55)}
+.pg-hotel .lx-page-hero p{color:rgba(251,247,238,.94)}
+/* aud-a: no celular a prévia borrada da foto "depois" ficava por cima da "antes" */
+@media (max-width:760px){.rf-after .rf-frame{background-image:none!important}}
+/* aud-a: sobras do bloco antigo "antigamente e hoje" (sem uso) removidas */

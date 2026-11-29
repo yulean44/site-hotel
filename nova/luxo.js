@@ -182,7 +182,7 @@
   if (drawSvgs.length) {
     drawSvgs.forEach(prepDraw);
     if ('IntersectionObserver' in window && !reduce) {
-      const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { playDraw(e.target); dio.unobserve(e.target); } }), { threshold: 0.6, rootMargin: "0px 0px -12% 0px" });
+      const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.bottom < 0) { playDraw(e.target); dio.unobserve(e.target); } }), { threshold: 0.6, rootMargin: "0px 0px -12% 0px" });
       drawSvgs.forEach(s => dio.observe(s));
     } else drawSvgs.forEach(s => { s.dataset.drawn = '1'; s.querySelectorAll('path').forEach(p => p.style.strokeDashoffset = 0); });
   }
@@ -198,6 +198,10 @@
     s.className = 'lx-ripple'; s.style.left = `${e.clientX - r.left}px`; s.style.top = `${e.clientY - r.top}px`;
     b.appendChild(s); setTimeout(() => s.remove(), 650);
   }, { passive: true });
+
+  // botão do WhatsApp some quando o rodapé (que já tem o botão de reserva) entra na tela
+  const waBtn = document.querySelector('.lx-wa'), foot = document.querySelector('.lx-footer');
+  if (waBtn && foot && 'IntersectionObserver' in window) new IntersectionObserver(([e]) => waBtn.classList.toggle('is-off', e.isIntersecting), { threshold: 0.05 }).observe(foot);
 
   /* ---------- Cabeçalho: sólido ao rolar, some ao descer, volta ao subir ---------- */
   const header = document.querySelector('.lx-header');
