@@ -13,6 +13,13 @@
   const stat = () => host.classList.add('is-static');
   if (!canvas || reduce) return stat();
 
+  // Primeiro desenho com a foto estática (LCP); só depois do evento load, e com o navegador ocioso,
+  // baixa Three.js e as texturas. O visual é o mesmo: o canvas entra em fade sobre a foto quando fica pronto.
+  await new Promise(ok => {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 1500 }) : setTimeout(ok, 300));
+    document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
+  });
+
   let THREE;
   try { THREE = await import('./assets/vendor/three.module.min.js'); } catch (e) { console.warn(e); return stat(); }
 

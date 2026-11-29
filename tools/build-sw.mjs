@@ -15,13 +15,13 @@ const { count, size, warnings } = await generateSW({
   swDest: path.join(root, 'sw.js'),
   // precache: casca do site (revision = hash do conteúdo; muda a cada deploy que altere o arquivo)
   globPatterns: [
-    '*.css', '*.js',
+    '*.min.css', '*.min.js', 'fonts.css', // só as versões .min (os fontes luxo.css/luxo.js/pg-* não são carregados pelas páginas)
     'assets/fonts/*.woff2',
     'assets/vendor/{gsap,ScrollTrigger,SplitText,lenis}.min.js', 'assets/vendor/lenis.css',
     'assets/images/logo-hotel-vila-nova.png',
     'assets/icons/*.png',
   ],
-  globIgnores: ['sw.js', 'workbox-*.js', 'vite.config.ts', 'next.config.ts', 'node_modules/**'],
+  globIgnores: ['sw.js', 'tools/**', 'workbox-*.js', 'vite.config.ts', 'next.config.ts', 'node_modules/**'],
   ignoreURLParametersMatching: [/.*/], // luxo.css?v=cinema-5 casa com a entrada do precache
   sourcemap: false,
   skipWaiting: true,
