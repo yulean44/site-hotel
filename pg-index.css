@@ -89,14 +89,15 @@ html.ix-lock{overflow:hidden}
 
 /* manifesto */
 .ix-manifesto{display:grid;align-items:center;min-height:min(78svh,760px);padding-block:clamp(56px,9vh,110px)}
-.ix-manifesto-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(70px,8vw,130px);gap:clamp(24px,5vw,80px);align-items:center}
+.ix-manifesto-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,13vw,210px);gap:clamp(24px,5vw,80px);align-items:center}
 .ix-manifesto-text{font-family:var(--serif);font-size:clamp(30px,4.1vw,64px);line-height:1.14;letter-spacing:-.015em;text-align:center;text-wrap:balance;color:var(--navy)}
 .ix-manifesto-text .w{display:inline-block}
-.ix-orn{width:100%;height:auto;max-height:46vh;object-fit:contain;opacity:.8}
+.ix-branch{width:100%;max-height:58vh;color:var(--gold)}
+.ix-branch path[pathLength]{stroke-width:1.6}
 @media (max-width:640px){
   .ix-manifesto{min-height:0;padding-block:64px}
   .ix-manifesto-grid{grid-template-columns:1fr;gap:20px}
-  .ix-orn{width:64px;justify-self:center;order:-1;max-height:none}
+  .ix-branch{width:72px;justify-self:center;order:-1;max-height:none}
 }
 
 .pg-index .lx-body{font-size:clamp(17px,1.3vw,20px);line-height:1.65}
@@ -237,3 +238,13 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
 .hero3d.is-ready canvas{opacity:1}
 .hero3d.is-static canvas{display:none}
 .hero3d-fallback{transform:scale(1.04)}
+
+/* Desenhos de traço (se desenham com a rolagem) */
+.ix-facade{display:block;width:min(340px,100%);margin-top:clamp(28px,4vh,48px);color:var(--gold)}
+.ix-sunarc{display:block;width:clamp(150px,14vw,220px);margin-top:14px;color:var(--gold-soft)}
+.ix-sunarc-h{fill:none;stroke:currentColor;stroke-width:1;opacity:.35}
+.ix-sun{fill:#e9c98f;stroke:none;filter:drop-shadow(0 0 6px rgba(233,201,143,.8));transition:fill .6s ease}
+.ix-sun.is-moon{fill:#f3efe6;filter:drop-shadow(0 0 8px rgba(243,239,230,.7))}
+.ix-route{display:block;width:min(300px,90%);margin-top:clamp(24px,3vw,40px);color:var(--gold)}
+.ix-route path:first-child{stroke-dasharray:.012 .012}
+@media (max-width:760px){.ix-facade{width:72%}.ix-sunarc{width:140px}}

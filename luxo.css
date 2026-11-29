@@ -281,3 +281,7 @@ html.lx-motion [data-fade]{opacity:0;transform:translateY(24px)}
   .lx-signature path{stroke-dashoffset:0!important;transition:none}
   .lx-book-inner,.lx-book-cover{transition:none}
 }
+
+/* Traços que se desenham (data-draw): ramos, fachada, arco do sol, rotas */
+.lx-draw path[pathLength]{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+html.lx-motion .lx-draw path[pathLength]{stroke-dasharray:1;stroke-dashoffset:1}

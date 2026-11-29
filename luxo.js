@@ -216,6 +216,18 @@
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
+    // traços que se desenham conforme a rolagem (data-draw="scrub") ou uma vez (data-draw="once")
+    gsap.utils.toArray('[data-draw]').forEach(svg => {
+      const paths = svg.querySelectorAll('path[pathLength]');
+      const trig = svg.dataset.drawTrigger ? document.querySelector(svg.dataset.drawTrigger) : svg;
+      if (svg.dataset.draw === 'once') {
+        gsap.to(paths, { strokeDashoffset: 0, duration: 1.8, stagger: 0.25, ease: 'power2.inOut', scrollTrigger: { trigger: trig, start: 'top 85%', once: true } });
+      } else {
+        gsap.to(paths, { strokeDashoffset: 0, ease: 'none', stagger: 0.15,
+          scrollTrigger: { trigger: trig, start: svg.dataset.drawStart || 'top 90%', end: svg.dataset.drawEnd || 'bottom 45%', scrub: 0.8 } });
+      }
+    });
+
     // linhas finas que se desenham
     gsap.utils.toArray('.lx-rule').forEach(el => {
       gsap.from(el, { scaleX: 0, duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
