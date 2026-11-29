@@ -306,7 +306,7 @@
 
 /* Sol percorre o arco junto com as horas do "Um dia no hotel" */
 LX.onReady((gsap, ScrollTrigger) => {
-  const sun = document.querySelector('.ix-sun'), arcPath = document.querySelector('.ix-sunarc path[pathLength]');
+  const sun = document.querySelector('.ix-sun'), arcPath = document.querySelector('.ix-sunarc path:not(.ix-sunarc-h)');
   if (!sun || !arcPath) return;
   const L = arcPath.getTotalLength();
   const place = p => { const pt = arcPath.getPointAtLength(L * p); sun.setAttribute('cx', pt.x); sun.setAttribute('cy', pt.y);

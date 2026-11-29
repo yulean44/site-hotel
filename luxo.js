@@ -147,17 +147,46 @@
   // assinatura também no rodapé de todas as páginas
   document.querySelectorAll('.lx-footer-cta h2').forEach(h => {
     if (h.parentElement.querySelector('.lx-signature')) return;
-    h.insertAdjacentHTML('afterend', '<svg class="lx-signature" viewBox="0 0 320 48" aria-hidden="true"><path pathLength="1" d="M6 30 C46 8, 86 44, 134 26 S 206 8, 238 26"/><path pathLength="1" d="M238 26 C254 36, 274 36, 286 24 C296 14, 286 6, 276 14 C266 24, 290 40, 314 30"/><path pathLength="1" d="M70 38 C110 46, 160 46, 196 38"/></svg>');
+    h.insertAdjacentHTML('afterend', '<svg class="lx-signature" viewBox="0 0 320 48" aria-hidden="true"><path d="M6 30 C46 8, 86 44, 134 26 S 206 8, 238 26"/><path d="M238 26 C254 36, 274 36, 286 24 C296 14, 286 6, 276 14 C266 24, 290 40, 314 30"/><path d="M70 38 C110 46, 160 46, 196 38"/></svg>');
   });
   if ('IntersectionObserver' in window) {
-    const sio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-drawn'); sio.unobserve(e.target); } }), { threshold: 0.6 });
-    document.querySelectorAll('.lx-signature').forEach(s => reduce ? s.classList.add('is-drawn') : sio.observe(s));
     // livro do cardápio abre sozinho no celular quando aparece
     if (!fine) {
       const bio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('is-touch-open', e.isIntersecting)), { threshold: 0.55 });
       document.querySelectorAll('.lx-book').forEach(b => bio.observe(b));
     }
   }
+  /* ---------- Traços que se desenham ao vivo (assinatura, fachada, ornamentos) ----------
+     Mede o comprimento real de cada linha (o atalho pathLength falha no Safari/iPhone)
+     e anima o traço como uma caneta, com Web Animations (fluido a 60/120 Hz). */
+  const drawSvgs = [...document.querySelectorAll('.lx-signature, .lx-draw')];
+  const prepDraw = svg => {
+    const paths = [...svg.querySelectorAll('path')].filter(p => !p.classList.contains('ix-sunarc-h'));
+    paths.forEach(p => { const L = Math.ceil(p.getTotalLength()) + 2; p.dataset.len = L; p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = reduce ? 0 : L; });
+    svg.classList.add('is-ready');
+    return paths;
+  };
+  const playDraw = svg => {
+    if (svg.dataset.drawn) return; svg.dataset.drawn = '1';
+    const paths = prepDraw(svg); if (reduce) return;
+    const total = paths.reduce((s, p) => s + +p.dataset.len, 0) || 1;
+    const time = Math.min(3600, Math.max(2200, total * 4)); // velocidade constante da "caneta"
+    let t0 = 0;
+    paths.forEach(p => {
+      const d = Math.max(380, time * (+p.dataset.len / total));
+      const anim = p.animate([{ strokeDashoffset: +p.dataset.len }, { strokeDashoffset: 0 }], { duration: d, delay: t0, easing: 'cubic-bezier(0.65,0,0.35,1)', fill: 'forwards' });
+      anim.onfinish = () => { p.style.strokeDashoffset = 0; };
+      t0 += d * 0.72; // o próximo traço começa antes do anterior terminar, como mão contínua
+    });
+  };
+  if (drawSvgs.length) {
+    drawSvgs.forEach(prepDraw);
+    if ('IntersectionObserver' in window && !reduce) {
+      const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { playDraw(e.target); dio.unobserve(e.target); } }), { threshold: 0.6, rootMargin: "0px 0px -12% 0px" });
+      drawSvgs.forEach(s => dio.observe(s));
+    } else drawSvgs.forEach(s => { s.dataset.drawn = '1'; s.querySelectorAll('path').forEach(p => p.style.strokeDashoffset = 0); });
+  }
+
   // Pop Button: brilho segue o mouse; no toque, onda a partir do dedo
   document.addEventListener('pointermove', e => {
     const b = e.target.closest && e.target.closest('.lx-btn'); if (!b || e.pointerType !== 'mouse') return;
@@ -267,17 +296,6 @@
         scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
 
-    // traços que se desenham conforme a rolagem (data-draw="scrub") ou uma vez (data-draw="once")
-    gsap.utils.toArray('[data-draw]').forEach(svg => {
-      const paths = svg.querySelectorAll('path[pathLength]');
-      const trig = svg.dataset.drawTrigger ? document.querySelector(svg.dataset.drawTrigger) : svg;
-      if (svg.dataset.draw === 'once') {
-        gsap.to(paths, { strokeDashoffset: 0, duration: 1.8, stagger: 0.25, ease: 'power2.inOut', scrollTrigger: { trigger: trig, start: 'top 85%', once: true } });
-      } else {
-        gsap.to(paths, { strokeDashoffset: 0, ease: 'none', stagger: 0.15,
-          scrollTrigger: { trigger: trig, start: svg.dataset.drawStart || 'top 90%', end: svg.dataset.drawEnd || 'bottom 45%', scrub: 0.8 } });
-      }
-    });
 
     // linhas finas que se desenham
     gsap.utils.toArray('.lx-rule').forEach(el => {
