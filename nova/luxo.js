@@ -57,7 +57,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu?.classList.contains('is-open')) setMenu(false); });
 
   // celular: miniatura fixa ao lado de cada item (gerada a partir do mesmo data-menu-img)
-  if (menu && !fine) menu.querySelectorAll('[data-menu-img]').forEach(a => {
+  if (menu) menu.querySelectorAll('[data-menu-img]').forEach(a => {
     if (a.querySelector('.lx-menu-thumb')) return;
     const t = document.createElement('span'); t.className = 'lx-menu-thumb'; t.setAttribute('aria-hidden', 'true');
     t.innerHTML = `<img src="${a.dataset.menuImg}" alt="" loading="lazy" decoding="async" />`;
@@ -66,7 +66,7 @@
 
   // foto que segue o cursor sobre os itens do menu
   const revealBox = document.querySelector('.lx-menu-reveal');
-  if (revealBox && fine && !reduce) {
+  if (false && revealBox) { // desativado: o menu usa miniaturas fixas em todos os aparelhos
     const img = revealBox.querySelector('img');
     let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
     const loop = () => {
