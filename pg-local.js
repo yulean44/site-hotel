@@ -100,14 +100,18 @@
           cooperativeGestures: true, attributionControl: false, fadeDuration: reduce ? 0 : 300,
           locale: { 'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + rolagem para ampliar o mapa', 'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + rolagem para ampliar o mapa', 'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa' }
         });
-        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
         map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
         map.on('error', function (e) { if (!done && e && e.error && !/glyph|sprite/i.test(String(e.error.message))) fallback(); });
         var pin = buildPin();
         var popup = new maplibregl.Popup({ anchor: 'bottom', offset: [0, -66], closeButton: true, maxWidth: '300px' }).setDOMContent(popupNode());
-        new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([LNG, LAT]).setPopup(popup).addTo(map);
+        var marker = new maplibregl.Marker({ element: pin, anchor: 'bottom' }).setLngLat([LNG, LAT]).setPopup(popup).addTo(map);
+        pin.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); marker.togglePopup(); } });
+        pin.addEventListener('click', function (e) { if (e.detail === 0) e.stopPropagation(); });
+        popup.on('open', function () { map.easeTo({ center: [LNG, LAT], offset: [0, 100], duration: reduce ? 0 : 500, essential: true }); });
         map.once('load', function () {
           done = true; clearTimeout(timer);
+          var at = box.querySelector('.maplibregl-ctrl-attrib'); if (at) { at.removeAttribute('open'); at.classList.remove('maplibregl-compact-show'); }
           pin.classList.add('is-in');
           if (!reduce) map.flyTo({ center: [LNG, LAT], zoom: 16.5, pitch: 45, duration: 3200, essential: false, curve: 1.3 });
         });

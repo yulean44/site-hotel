@@ -48,8 +48,18 @@ LX.onReady((gsap, ScrollTrigger) => {
   const toggle = stage.querySelector('[data-rf-toggle]');
   const names = Object.fromEntries(tabs.map(t => [t.dataset.rf, t.textContent]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // pré-carrega as fotos para a troca ficar instantânea
-  tabs.forEach(t => ['antes', 'depois'].forEach(f => { const i = new Image(); i.src = `assets/images/reforma/${t.dataset.rf}-${f}.webp`; }));
+  // pré-carrega as fotos só quando a seção se aproxima da tela (evita 18 downloads na abertura)
+  // e libera o carregamento das duas fotos atuais (a "depois" fica recortada no celular e o lazy não a carregava)
+  let warmed = false;
+  const warm = () => {
+    if (warmed) return; warmed = true;
+    imgA.loading = imgD.loading = 'eager';
+    tabs.forEach(t => ['antes', 'depois'].forEach(f => { const i = new Image(); i.src = `assets/images/reforma/${t.dataset.rf}-${f}.webp`; }));
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { warm(); io.disconnect(); } }, { rootMargin: '900px 0px' });
+    io.observe(stage);
+  } else warm();
   const show = k => {
     tabs.forEach(t => { const on = t.dataset.rf === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
     stage.setAttribute('aria-labelledby', `rf-tab-${k}`);

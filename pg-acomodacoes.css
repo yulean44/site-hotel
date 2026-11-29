@@ -147,3 +147,12 @@ html.ac-lock{overflow:hidden}
   .ac-amen{gap:14px 12px!important}
   .ac-amen li{font-size:14px}
 }
+/* aud-a: "Ar-condicionado" não quebra no hífen; ícone e espaço menores nos celulares */
+.ac-amen li>span:last-child{white-space:nowrap}
+@media (max-width:760px){.ac-amen{grid-template-columns:1.3fr 1fr!important}.ac-amen li{gap:8px;padding-right:0;font-size:15px}}
+@media (max-width:380px){.ac-amen li[data-lottie]{--s:28px;--k:1}.ac-amen li{gap:5px;font-size:13px}}
+/* aud-a: título e subtítulo legíveis sobre a foto clara */
+.ac-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.5) 0%,rgba(6,32,46,.05) 28%,rgba(6,32,46,.35) 50%,rgba(6,32,46,.9) 100%)}
+.ac-hero h1,.ac-hero p{text-shadow:0 2px 22px rgba(6,32,46,.55)}
+.ac-hero p{color:rgba(251,247,238,.94)}
+

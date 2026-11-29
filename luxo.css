@@ -308,3 +308,14 @@ html.lx-vt .lx-curtain{display:none}
 /* ThumbHash + <picture> AVIF (2026-11) */
 picture{display:contents}
 img.lx-th-wait{opacity:0}
+
+/* Auditoria 2026-11-29: ajustes globais */
+.lx-wa{bottom:calc(clamp(14px,2.4vw,32px) + env(safe-area-inset-bottom))}
+.lx-wa.is-off{opacity:0!important;pointer-events:none;transform:translateY(12px) scale(.95)!important}
+.lx-footer-grid a{display:inline-block;padding-block:11px;line-height:1.3}
+.lx-footer-grid li{line-height:1.3}
+.lx-menu-btn{min-width:44px}
+.lx-header.on-light,.lx-header.is-solid{background:rgba(251,247,238,.97)}
+.lx-page-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.55) 0%,rgba(6,32,46,.08) 30%,rgba(6,32,46,.25) 55%,rgba(6,32,46,.88) 100%)}
+.lx-page-hero h1,.lx-page-hero p{text-shadow:0 2px 22px rgba(6,32,46,.45)}
+@media (min-width:861px){.lx-menu-aside{align-self:end;padding-bottom:4vh}}
