@@ -19,7 +19,10 @@
   if (!reduce && hasGsap) root.classList.add('lx-motion');
 
   /* ---------- Cortina entre páginas ---------- */
-  const curtain = document.querySelector('.lx-curtain');
+  /* Com View Transitions entre documentos (Chrome/Edge 126+, Safari 18.2+) a cortina é desligada; senão ela é o plano B. */
+  const hasVT = 'onpageswap' in window && !reduce;
+  if ('onpageswap' in window) root.classList.add('lx-vt');
+  const curtain = hasVT ? null : document.querySelector('.lx-curtain');
   const revealPage = () => curtain && curtain.classList.add('is-out');
   window.addEventListener('pageshow', e => { if (e.persisted && curtain) { curtain.classList.remove('is-in'); curtain.classList.add('is-out'); } });
   document.addEventListener('click', e => {
@@ -36,6 +39,54 @@
     curtain.classList.add('is-in');
     setTimeout(() => { location.href = url.href; }, 560);
   });
+
+  /* ---------- Morph da foto clicada para o topo da próxima página ---------- */
+  const HERO_KEY = 'lx-hero-target';
+  let clickedImg = null;
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    clickedImg = a ? (a.querySelector('img') || (e.target.tagName === 'IMG' ? e.target : null)) : null;
+    if (clickedImg) clickedImg.__lxHref = a.href;
+  }, true);
+  const heroImg = () => document.querySelector('.lx-page-hero-media img') || document.querySelector('main img, img');
+  if (hasVT) {
+    window.addEventListener('pageswap', e => {
+      if (!e.viewTransition || !e.activation || !e.activation.entry) return;
+      const img = clickedImg; clickedImg = null;
+      if (!img || !img.isConnected) { sessionStorage.removeItem(HERO_KEY); return; }
+      const dest = new URL(e.activation.entry.url);
+      const target = new URL(img.__lxHref || '', location.href);
+      if (dest.pathname !== target.pathname || dest.pathname === location.pathname) { sessionStorage.removeItem(HERO_KEY); return; }
+      img.style.viewTransitionName = 'hero-img';
+      sessionStorage.setItem(HERO_KEY, dest.pathname);
+      e.viewTransition.finished.finally(() => { img.style.viewTransitionName = ''; });
+    });
+    window.addEventListener('pagereveal', e => {
+      const want = sessionStorage.getItem(HERO_KEY);
+      sessionStorage.removeItem(HERO_KEY);
+      if (!e.viewTransition || !want || want !== location.pathname) return;
+      const img = document.querySelector('.lx-page-hero-media img');
+      if (!img) return;
+      img.style.viewTransitionName = 'hero-img';
+      e.viewTransition.finished.finally(() => { img.style.viewTransitionName = ''; });
+    });
+  }
+
+  /* ---------- PWA: service worker (só https ou localhost; caminho relativo ao luxo.js) ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    const me = document.currentScript || document.querySelector('script[src*="luxo.js"]');
+    const swUrl = new URL('sw.js', me ? me.src : location.href).href;
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(swUrl).then(() => navigator.serviceWorker.ready).then(() => {
+        // aquece o cache das páginas do menu (NetworkFirst) para funcionarem offline
+        const idle = window.requestIdleCallback || (f => setTimeout(f, 2500));
+        idle(() => {
+          const hrefs = new Set([...document.querySelectorAll('.lx-menu a[href$=".html"]')].map(a => a.href));
+          hrefs.forEach(h => fetch(h).catch(() => {}));
+        });
+      }).catch(() => {});
+    });
+  }
 
   /* ---------- Menu em tela cheia ---------- */
   const menu = document.querySelector('.lx-menu');

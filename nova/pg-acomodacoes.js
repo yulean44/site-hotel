@@ -274,3 +274,56 @@
     });
   });
 })();
+
+/* Comodidades: ícones Lottie (toca ao entrar na tela, repete no hover/toque). Sem JS ou sem lottie, ficam os SVGs. */
+(() => {
+  const items = Array.from(document.querySelectorAll('.ac-amen li[data-lottie]'));
+  if (!items.length || !window.lottie) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const load = li => fetch('assets/lottie/' + li.dataset.lottie + '.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(data => new Promise(resolve => {
+      const box = document.createElement('span');
+      box.className = 'ac-lt';
+      box.setAttribute('aria-hidden', 'true');
+      const anim = window.lottie.loadAnimation({
+        container: box, renderer: 'svg', loop: false, autoplay: false, animationData: data,
+        rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
+      });
+      const last = () => Math.max(0, anim.totalFrames - 1);
+      const state = { li, anim, box, playing: false, play() {
+        if (this.playing) return;
+        this.playing = true;
+        anim.goToAndPlay(0, true);
+      } };
+      anim.addEventListener('complete', () => { state.playing = false; });
+      anim.addEventListener('DOMLoaded', () => {
+        const svg = li.querySelector(':scope > svg');
+        if (svg) svg.replaceWith(box); else li.prepend(box);
+        anim.goToAndStop(reduce ? last() : 0, true);
+        resolve(state);
+      });
+    }))
+    .catch(() => null); // falha: mantém o SVG de traço
+
+  Promise.all(items.map(load)).then(list => {
+    list = list.filter(Boolean);
+    if (!list.length || reduce) return;
+    const ul = items[0].parentElement;
+    const run = () => list.forEach((s, i) => setTimeout(() => s.play(), i * 120));
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => {
+        if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); }
+      }, { threshold: 0.6 });
+      io.observe(ul);
+    } else {
+      list.forEach(s => s.anim.goToAndStop(s.anim.totalFrames - 1, true));
+    }
+    list.forEach(s => {
+      if (finePointer) s.li.addEventListener('mouseenter', () => s.play());
+      s.li.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') s.play(); });
+    });
+  });
+})();
