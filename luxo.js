@@ -300,3 +300,89 @@
   const go = () => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
+
+/* ---------- ThumbHash: prévia borrada enquanto a foto carrega ----------
+   <img data-thumbhash="..."> (gerado por tools/thumbhash.py) ganha uma prévia nas cores da foto
+   (PNG minúsculo decodificado aqui) como background do contêiner (ou da própria img, se o
+   contêiner tem texto) e faz crossfade de 400ms quando a foto chega. Não mexe em layout, clip-path nem transform.
+   Decoder: ThumbHash de Evan Wallace (MIT). */
+(() => {
+  const { PI, min, max, cos, round } = Math;
+  const b64 = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) a[i] = t.charCodeAt(i); return a; };
+  function toRGBA(hash) {
+    const h24 = hash[0] | (hash[1] << 8) | (hash[2] << 16), h16 = hash[3] | (hash[4] << 8);
+    const lDc = (h24 & 63) / 63, pDc = ((h24 >> 6) & 63) / 31.5 - 1, qDc = ((h24 >> 12) & 63) / 31.5 - 1, lScale = ((h24 >> 18) & 31) / 31;
+    const hasA = h24 >> 23, pScale = ((h16 >> 3) & 63) / 63, qScale = ((h16 >> 9) & 63) / 63, land = h16 >> 15;
+    const lx = max(3, land ? (hasA ? 5 : 7) : h16 & 7), ly = max(3, land ? h16 & 7 : (hasA ? 5 : 7));
+    const aDc = hasA ? (hash[5] & 15) / 15 : 1, aScale = (hash[5] >> 4) / 15;
+    const start = hasA ? 6 : 5; let idx = 0;
+    const chan = (nx, ny, sc) => { const ac = []; for (let cy = 0; cy < ny; cy++) for (let cx = cy ? 0 : 1; cx * ny < nx * (ny - cy); cx++) ac.push((((hash[start + (idx >> 1)] >> ((idx++ & 1) << 2)) & 15) / 7.5 - 1) * sc); return ac; };
+    const lAc = chan(lx, ly, lScale), pAc = chan(3, 3, pScale * 1.25), qAc = chan(3, 3, qScale * 1.25), aAc = hasA && chan(5, 5, aScale);
+    const ratio = (land ? (hasA ? 5 : 7) : h16 & 7) / (land ? h16 & 7 : (hasA ? 5 : 7));
+    const w = round(ratio > 1 ? 32 : 32 * ratio), h = round(ratio > 1 ? 32 / ratio : 32);
+    const px = new Uint8Array(w * h * 4), fx = [], fy = [];
+    for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+      let l = lDc, p = pDc, q = qDc, a = aDc;
+      for (let c = 0, n = max(lx, hasA ? 5 : 3); c < n; c++) fx[c] = cos(PI / w * (x + 0.5) * c);
+      for (let c = 0, n = max(ly, hasA ? 5 : 3); c < n; c++) fy[c] = cos(PI / h * (y + 0.5) * c);
+      for (let cy = 0, j = 0; cy < ly; cy++) for (let cx = cy ? 0 : 1, f2 = fy[cy] * 2; cx * ly < lx * (ly - cy); cx++, j++) l += lAc[j] * fx[cx] * f2;
+      for (let cy = 0, j = 0; cy < 3; cy++) for (let cx = cy ? 0 : 1, f2 = fy[cy] * 2; cx < 3 - cy; cx++, j++) { const f = fx[cx] * f2; p += pAc[j] * f; q += qAc[j] * f; }
+      if (hasA) for (let cy = 0, j = 0; cy < 5; cy++) for (let cx = cy ? 0 : 1, f2 = fy[cy] * 2; cx < 5 - cy; cx++, j++) a += aAc[j] * fx[cx] * f2;
+      const b = l - 2 / 3 * p, r = (3 * l - b + q) / 2, g = r - q;
+      px[i] = max(0, 255 * min(1, r)); px[i + 1] = max(0, 255 * min(1, g)); px[i + 2] = max(0, 255 * min(1, b)); px[i + 3] = max(0, 255 * min(1, a));
+    }
+    return { w, h, px };
+  }
+  function toDataURL(w, h, px) {
+    const row = w * 4 + 1, idat = 6 + h * (5 + row);
+    const bytes = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, w >> 8, w & 255, 0, 0, h >> 8, h & 255, 8, 6, 0, 0, 0, 0, 0, 0, 0,
+      idat >>> 24, (idat >> 16) & 255, (idat >> 8) & 255, idat & 255, 73, 68, 65, 84, 120, 1];
+    const table = [0, 498536548, 997073096, 651767980, 1994146192, 1802195444, 1303535960, 1342533948, -306674912, -267414716, -690576408, -882789492, -1687895376, -2032938284, -1609899400, -1111625188];
+    let a = 1, b = 0;
+    for (let y = 0, i = 0, end = row - 1; y < h; y++, end += row - 1) {
+      bytes.push(y + 1 < h ? 0 : 1, row & 255, row >> 8, ~row & 255, (row >> 8) ^ 255, 0);
+      for (b = (b + a) % 65521; i < end; i++) { const u = px[i] & 255; bytes.push(u); a = (a + u) % 65521; b = (b + a) % 65521; }
+    }
+    bytes.push(b >> 8, b & 255, a >> 8, a & 255, 0, 0, 0, 0, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66, 96, 130);
+    for (let [s, e] of [[12, 29], [37, 41 + idat]]) {
+      let c = ~0;
+      for (let i = s; i < e; i++) { c ^= bytes[i]; c = (c >>> 4) ^ table[c & 15]; c = (c >>> 4) ^ table[c & 15]; }
+      c = ~c; bytes[e++] = c >>> 24; bytes[e++] = (c >> 16) & 255; bytes[e++] = (c >> 8) & 255; bytes[e++] = c & 255;
+    }
+    return 'data:image/png;base64,' + btoa(String.fromCharCode.apply(null, bytes));
+  }
+  const cache = {};
+  const preview = hash => cache[hash] || (cache[hash] = (() => { const r = toRGBA(b64(hash)); return toDataURL(r.w, r.h, r.px); })());
+  window.LX = window.LX || {};
+  window.LX.thumbHashToDataURL = hash => preview(hash);
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pending = new Map(); let poll = 0;
+  const init = () => document.querySelectorAll('img[data-thumbhash]').forEach(img => {
+    if (img.naturalWidth) return; // já tem pixels (cache/pré-carga): nada a mostrar
+    let url; try { url = 'url("' + preview(img.dataset.thumbhash) + '")'; } catch (e) { return; }
+    // contêiner "limpo" (só a foto, sem legenda) recebe a prévia e a foto faz o fade; senão a prévia fica na própria img
+    let host = img.parentElement;
+    if (host && host.localName === 'picture') host = host.parentElement;
+    const cs = host && getComputedStyle(host);
+    const own = !host || host.localName === 'picture' || cs.display === 'inline' || cs.backgroundImage !== 'none' || host.textContent.trim() !== '' || host.querySelector('img') !== img;
+    const el = own ? img : host;
+    el.style.backgroundImage = url; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.style.backgroundRepeat = 'no-repeat';
+    if (!own) img.classList.add('lx-th-wait');
+    const done = ok => {
+      img.removeEventListener('load', onLoad); img.removeEventListener('error', onErr);
+      img.classList.remove('lx-th-wait');
+      if (ok && !own && !reduceMotion && img.animate) img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' });
+      setTimeout(() => { el.style.backgroundImage = el.style.backgroundSize = el.style.backgroundPosition = el.style.backgroundRepeat = ''; }, own || reduceMotion ? 0 : 450);
+    };
+    const onLoad = () => { pending.delete(img); done(true); }, onErr = () => { pending.delete(img); done(false); };
+    img.addEventListener('load', onLoad); img.addEventListener('error', onErr);
+    // imagem que ganha pixels sem disparar 'load' (pré-carga em cache + lazy recortada): o sondador libera a foto
+    pending.set(img, [onLoad, performance.now()]);
+    if (!poll) poll = setInterval(() => {
+      pending.forEach(([fn, t0], im) => { if (im.naturalWidth && (im.complete || performance.now() - t0 > 6000)) fn(); });
+      if (!pending.size) { clearInterval(poll); poll = 0; }
+    }, 300);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

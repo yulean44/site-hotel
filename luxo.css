@@ -307,3 +307,7 @@ html.lx-vt .lx-curtain{display:none}
   @view-transition{navigation:none}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
 }
+
+/* ThumbHash + <picture> AVIF (2026-11) */
+picture{display:contents}
+img.lx-th-wait{opacity:0}
