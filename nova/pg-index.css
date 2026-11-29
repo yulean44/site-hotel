@@ -89,7 +89,7 @@ html.ix-lock{overflow:hidden}
 
 /* manifesto */
 .ix-manifesto{display:grid;align-items:center;min-height:min(78svh,760px);padding-block:clamp(56px,9vh,110px)}
-.ix-manifesto-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(110px,13vw,210px);gap:clamp(24px,5vw,80px);align-items:center}
+.ix-manifesto-grid{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(24px,5vw,80px);align-items:center}
 .ix-manifesto-text{font-family:var(--serif);font-size:clamp(30px,4.1vw,64px);line-height:1.14;letter-spacing:-.015em;text-align:center;text-wrap:balance;color:var(--navy)}
 .ix-manifesto-text .w{display:inline-block}
 .ix-branch{width:100%;max-height:58vh;color:var(--gold)}
@@ -159,7 +159,7 @@ html:not(.lx-motion) .ix-casa-fig{position:relative;inset:auto;aspect-ratio:4/3}
 .ix-scene[data-time="20h"] img{object-position:50% 42%}
 html:not(.lx-motion) .ix-dia-pin{height:auto;padding:var(--section) var(--gutter)}
 html:not(.lx-motion) .ix-dia-title,html:not(.lx-motion) .ix-dia-clock{position:static;transform:none;width:auto}
-html:not(.lx-motion) .ix-dia-clock{display:none}
+html:not(.lx-motion) .ix-dia-clock span{display:none}
 html:not(.lx-motion) .ix-scene{position:relative;margin-top:32px}
 html:not(.lx-motion) .ix-scene img{position:static;width:100%;max-width:900px;height:auto;aspect-ratio:4/3}
 html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top:14px}
@@ -253,3 +253,14 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
 .hero3d canvas{display:block;touch-action:pan-y;transform:translateZ(0)}
 .hero3d.is-static .hero3d-fallback{transform:scale(1.04)}
 @media (prefers-reduced-motion:reduce){.hero3d-fallback{transform:none}}
+
+/* Desenhos no estilo da assinatura do rodapé: traço único, desenhados ao vivo e alinhados ao texto */
+.lx-draw path[pathLength]{stroke-width:1.4;vector-effect:non-scaling-stroke}
+.ix-flourish{display:block;width:360px;max-width:80%;margin:clamp(22px,3vw,36px) auto 0;color:var(--gold)}
+.ix-branch{display:none}
+.ix-facade{display:block;width:100%;max-width:420px;margin:clamp(28px,4vh,44px) 0 0;color:var(--gold)}
+.ix-route{display:block;width:100%;max-width:320px;margin:clamp(24px,3vw,36px) 0 0;color:var(--gold)}
+.ix-route path:first-child{stroke-dasharray:1}
+.ix-sunarc{display:block;width:100%;max-width:240px;margin:10px 0 0;color:var(--gold-soft)}
+@media (max-width:760px){.ix-facade{max-width:300px}.ix-sunarc{max-width:180px}}
+.ix-dia-clock .ix-sunarc{width:clamp(160px,15vw,240px);margin-top:clamp(10px,1.4vw,20px)}

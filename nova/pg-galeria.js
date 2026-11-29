@@ -61,7 +61,7 @@
       stageImg.decode ? stageImg.decode().then(done, done) : (stageImg.onload = done);
     };
     if (first || reduce) { paint(); } else { stageImg.classList.remove('is-in'); setTimeout(paint, 160); }
-    [1, -1].forEach(d => { const n = list[(idx + d + list.length) % list.length].querySelector('img'); new Image().src = n.src; });
+    [1, -1].forEach(d => { const n = list[(idx + d + list.length) % list.length].querySelector('img'); new Image().src = n.currentSrc || n.src; });
     return done0;
   };
   const open = it => {
