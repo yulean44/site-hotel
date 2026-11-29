@@ -205,8 +205,6 @@
       const s = SplitText.create(man, { type: 'words', wordsClass: 'w' });
       gsap.fromTo(s.words, { opacity: 0.14 }, { opacity: 1, ease: 'none', stagger: 0.1,
         scrollTrigger: { trigger: man, start: 'top 82%', end: 'bottom 55%', scrub: 0.6 } });
-      gsap.fromTo('.ix-orn', { yPercent: 6, rotate: -4 }, { yPercent: -6, rotate: 4, ease: 'none',
-        scrollTrigger: { trigger: '.ix-manifesto', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
     }
 
     const pinBase = { anticipatePin: 1, invalidateOnRefresh: true };
@@ -305,3 +303,15 @@
     });
   });
 })();
+
+/* Sol percorre o arco junto com as horas do "Um dia no hotel" */
+LX.onReady((gsap, ScrollTrigger) => {
+  const sun = document.querySelector('.ix-sun'), arcPath = document.querySelector('.ix-sunarc path[pathLength]');
+  if (!sun || !arcPath) return;
+  const L = arcPath.getTotalLength();
+  const place = p => { const pt = arcPath.getPointAtLength(L * p); sun.setAttribute('cx', pt.x); sun.setAttribute('cy', pt.y);
+    sun.classList.toggle('is-moon', p > 0.8); };
+  if (!gsap) return place(0.5);
+  ScrollTrigger.create({ trigger: '.ix-dia', start: 'top top', end: 'bottom bottom', scrub: 0.6, onUpdate: s => place(s.progress) });
+  place(0);
+});
