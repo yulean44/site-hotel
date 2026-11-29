@@ -147,7 +147,7 @@
   // assinatura também no rodapé de todas as páginas
   document.querySelectorAll('.lx-footer-cta h2').forEach(h => {
     if (h.parentElement.querySelector('.lx-signature')) return;
-    h.insertAdjacentHTML('afterend', '<svg class="lx-signature" viewBox="0 0 320 48" aria-hidden="true"><path d="M6 30 C46 8, 86 44, 134 26 S 206 8, 238 26"/><path d="M238 26 C254 36, 274 36, 286 24 C296 14, 286 6, 276 14 C266 24, 290 40, 314 30"/><path d="M70 38 C110 46, 160 46, 196 38"/></svg>');
+    h.insertAdjacentHTML('afterend', '<svg class="lx-signature" viewBox="0 0 320 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M6 30 C46 8, 86 44, 134 26 S 206 8, 238 26"/><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M238 26 C254 36, 274 36, 286 24 C296 14, 286 6, 276 14 C266 24, 290 40, 314 30"/><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M70 38 C110 46, 160 46, 196 38"/></svg>');
   });
   if ('IntersectionObserver' in window) {
     // livro do cardápio abre sozinho no celular quando aparece
