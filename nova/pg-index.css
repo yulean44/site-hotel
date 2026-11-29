@@ -93,7 +93,7 @@ html.ix-lock{overflow:hidden}
 .ix-manifesto-text{font-family:var(--serif);font-size:clamp(30px,4.1vw,64px);line-height:1.14;letter-spacing:-.015em;text-align:center;text-wrap:balance;color:var(--navy)}
 .ix-manifesto-text .w{display:inline-block}
 .ix-branch{width:100%;max-height:58vh;color:var(--gold)}
-.ix-branch path[pathLength]{stroke-width:1.6}
+
 @media (max-width:640px){
   .ix-manifesto{min-height:0;padding-block:64px}
   .ix-manifesto-grid{grid-template-columns:1fr;gap:20px}
@@ -246,7 +246,7 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
 .ix-sun{fill:#e9c98f;stroke:none;filter:drop-shadow(0 0 6px rgba(233,201,143,.8));transition:fill .6s ease}
 .ix-sun.is-moon{fill:#f3efe6;filter:drop-shadow(0 0 8px rgba(243,239,230,.7))}
 .ix-route{display:block;width:min(300px,90%);margin-top:clamp(24px,3vw,40px);color:var(--gold)}
-.ix-route path:first-child{stroke-dasharray:.012 .012}
+
 @media (max-width:760px){.ix-facade{width:72%}.ix-sunarc{width:140px}}
 
 /* Abertura 3D (Three.js): canvas dimensionado só por CSS; o renderer cuida da resolução interna */
@@ -255,12 +255,12 @@ html:not(.lx-motion) .ix-scene figcaption{position:static;width:auto;padding-top
 @media (prefers-reduced-motion:reduce){.hero3d-fallback{transform:none}}
 
 /* Desenhos no estilo da assinatura do rodapé: traço único, desenhados ao vivo e alinhados ao texto */
-.lx-draw path[pathLength]{stroke-width:1.4;vector-effect:non-scaling-stroke}
+
 .ix-flourish{display:block;width:360px;max-width:80%;margin:clamp(22px,3vw,36px) auto 0;color:var(--gold)}
 .ix-branch{display:none}
 .ix-facade{display:block;width:100%;max-width:420px;margin:clamp(28px,4vh,44px) 0 0;color:var(--gold)}
 .ix-route{display:block;width:100%;max-width:320px;margin:clamp(24px,3vw,36px) 0 0;color:var(--gold)}
-.ix-route path:first-child{stroke-dasharray:1}
+
 .ix-sunarc{display:block;width:100%;max-width:240px;margin:10px 0 0;color:var(--gold-soft)}
 @media (max-width:760px){.ix-facade{max-width:300px}.ix-sunarc{max-width:180px}}
 .ix-dia-clock .ix-sunarc{width:clamp(160px,15vw,240px);margin-top:clamp(10px,1.4vw,20px)}

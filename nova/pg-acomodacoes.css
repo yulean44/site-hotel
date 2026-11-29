@@ -137,3 +137,13 @@ html.ac-lock{overflow:hidden}
 .ac-amen .ac-lt{flex:none;width:calc(var(--s) * var(--k));height:calc(var(--s) * var(--k));margin:calc(var(--s) * (1 - var(--k)) / 2);margin-left:calc(var(--s) * (1 - var(--k)) / 2 + var(--s) * var(--k) * .115);color:var(--gold)}
 .ac-amen .ac-lt svg{display:block;width:100%;height:100%}
 @media (max-width:900px){.ac-amen li[data-lottie]{--k:1.3}}
+
+/* iPhones estreitos (SE, mini): comodidades em 2 colunas sem estourar a tela */
+@media (max-width:760px){
+  .ac-amen{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ac-amen li{min-width:0}
+}
+@media (max-width:380px){
+  .ac-amen{gap:14px 12px!important}
+  .ac-amen li{font-size:14px}
+}
