@@ -315,3 +315,56 @@ img.lx-th-wait{opacity:0}
 .lx-page-hero::after{background:linear-gradient(180deg,rgba(6,32,46,.55) 0%,rgba(6,32,46,.08) 30%,rgba(6,32,46,.25) 55%,rgba(6,32,46,.88) 100%)}
 .lx-page-hero h1,.lx-page-hero p{text-shadow:0 2px 22px rgba(6,32,46,.45)}
 @media (min-width:861px){.lx-menu-aside{align-self:end;padding-bottom:4vh}}
+
+/* =========================================================
+   iPhone / celular: efeitos tão perceptíveis quanto no computador (2026-11-30)
+   ========================================================= */
+/* Fotos reveladas: entram menores (moldura recortada + zoom .82) e ampliam com a rolagem (luxo.js, scrub) */
+@media (max-width:760px){
+  html.lx-motion [data-reveal]{clip-path:inset(9% 14% 9% 14% round 14px);will-change:clip-path}
+  html.lx-motion [data-reveal] img,html.lx-motion [data-reveal] video{transform:scale(.82);will-change:transform}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){
+  html.lx-motion [data-reveal]{clip-path:none!important}
+}
+
+/* Pop Button no toque: onda mais visível + brilho que varre o botão ao entrar na tela */
+@media (hover:none){
+  .lx-ripple{background:rgba(222,194,140,.78);animation-duration:.85s}
+  .lx-btn--primary .lx-ripple{background:rgba(222,194,140,.7)}
+  .lx-btn::before{opacity:1;transition:none;background:linear-gradient(105deg,transparent 32%,rgba(255,253,248,.55) 50%,transparent 68%);transform:translateX(-130%)}
+  .lx-btn--light::before,.lx-btn--ghost::before{background:linear-gradient(105deg,transparent 32%,rgba(205,176,120,.6) 50%,transparent 68%)}
+  .lx-btn.is-sheen::before{animation:lx-sheen 1.05s cubic-bezier(.23,1,.32,1) .15s both}
+}
+@keyframes lx-sheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
+@media (prefers-reduced-motion:reduce){.lx-btn.is-sheen::before{animation:none}}
+
+/* Light Rays no iPhone: sem mix-blend-mode nem repeating-conic-gradient (ficam fracos/invisíveis no Safari).
+   Feixes diagonais de gradiente linear semitransparente, animados só por transform, em duas camadas. */
+html.lx-ios .lx-rays{inset:-12% -35% auto -35%;height:125%;mix-blend-mode:normal;animation:none;
+  background:radial-gradient(ellipse 55% 42% at 38% 6%,rgba(255,226,160,.62),rgba(255,238,196,0) 72%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.75) 42%,transparent 88%);mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.75) 42%,transparent 88%);overflow:hidden}
+html.lx-ios .lx-rays::before,html.lx-ios .lx-rays::after{content:"";position:absolute;inset:0;pointer-events:none;will-change:transform;-webkit-transform:translate3d(0,0,0)}
+html.lx-ios .lx-rays::before{background:linear-gradient(106deg,transparent 0 22%,rgba(255,228,160,.54) 25%,transparent 36%,transparent 39%,rgba(255,228,160,.46) 42%,transparent 53%,transparent 56%,rgba(255,228,160,.52) 60%,transparent 72%,transparent 100%);animation:lx-rays-a 9s ease-in-out infinite alternate}
+html.lx-ios .lx-rays::after{background:linear-gradient(116deg,transparent 0 16%,rgba(255,222,150,.48) 21%,transparent 27%,transparent 46%,rgba(255,222,150,.50) 51%,transparent 58%,transparent 72%,rgba(255,222,150,.42) 76%,transparent 82%,transparent 100%);animation:lx-rays-b 13s ease-in-out infinite alternate}
+@keyframes lx-rays-a{from{transform:translate3d(-9%,0,0) scaleX(.96)}to{transform:translate3d(9%,0,0) scaleX(1.06)}}
+@keyframes lx-rays-b{from{transform:translate3d(8%,0,0);opacity:.55}to{transform:translate3d(-8%,0,0);opacity:1}}
+/* no iPhone os raios também aparecem sobre a foto estática, antes da cena 3D carregar */
+html.lx-ios .hero3d:not([data-scene]) .lx-rays{opacity:.85}
+html.lx-ios [data-scene="piscina-dia"] .lx-rays,html.lx-ios [data-scene="fachada"] .lx-rays,html.lx-ios [data-scene="predio"] .lx-rays{opacity:.95}
+@media (prefers-reduced-motion:reduce){html.lx-ios .lx-rays::before,html.lx-ios .lx-rays::after{animation:none}}
+
+/* Perspective Book: 3D também no Safari (prefixos, perspectiva no pai, nenhum ancestral achatando) */
+.lx-book{-webkit-perspective:1400px;perspective:1400px;-webkit-perspective-origin:50% 45%;perspective-origin:50% 45%;overflow:visible}
+.lx-book-inner{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.lx-book-cover,.lx-book-pages{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.lx-book.is-scrub .lx-book-inner{transition:none;transform:rotateY(calc(-20deg + 14deg * var(--bk-open,0))) rotateX(calc(5deg - 4deg * var(--bk-open,0)))}
+.lx-book.is-scrub .lx-book-cover{transition:none;transform:rotateY(calc(var(--bk-open,0) * -46deg + var(--bk-press,0) * -28deg))}
+.lx-book.is-scrub .lx-book-pages{transform:translateZ(-14px)}
+
+/* Hover que no toque vira :active (galeria, links em bloco) */
+@media (hover:none){
+  .gl-btn:active img{transform:scale(1.04)}
+  .ho-m--link:active{background:var(--navy-deep)}
+  .ho-m--link:active svg{transform:translateX(6px)}
+}
