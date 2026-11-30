@@ -126,3 +126,8 @@ html.lx-motion .ho-step:nth-child(even) .ho-step-fig{clip-path:inset(0 100% 0 0)
 /* Number Ticker */
 .tk{font-variant-numeric:tabular-nums lining-nums}
 .tk.is-tk{display:inline-block;text-align:left}
+/* iPhone/Safari: troca de aba da reforma mais leve (sem blur/scale, que travava o WebKit) */
+@media (max-width:900px),(hover:none){
+  .rf-frame img{transition:clip-path .6s var(--ease-in-out),opacity .35s ease!important;filter:none!important;transform:none!important;will-change:auto}
+  .rf-stage.is-swapping .rf-frame img{filter:none!important;transform:none!important;opacity:.0}
+}
