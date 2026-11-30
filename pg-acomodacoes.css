@@ -156,3 +156,7 @@ html.ac-lock{overflow:hidden}
 .ac-hero h1,.ac-hero p{text-shadow:0 2px 22px rgba(6,32,46,.55)}
 .ac-hero p{color:rgba(251,247,238,.94)}
 
+
+/* Number Ticker */
+.tk{font-variant-numeric:tabular-nums lining-nums}
+.tk.is-tk{display:inline-block;text-align:left}

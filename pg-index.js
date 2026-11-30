@@ -29,8 +29,10 @@
   };
   const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const fmt = v => v.split('-').reverse().join('/');
-  const hoje = iso(new Date());
-  const nextDay = v => { const d = new Date(v + 'T12:00'); d.setDate(d.getDate() + 1); return iso(d); };
+  const brIso = v => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((v || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+  const nightsOf = (a, b) => Math.round((Date.parse(b + 'T12:00Z') - Date.parse(a + 'T12:00Z')) / 864e5);
+  const nightsTxt = n => plural(n, 'noite', 'noites');
+  const SEP = ' - ';
   const minusMark = '−';
 
   const stepHTML = () => ROWS.map(([k, t, s]) =>
@@ -42,8 +44,7 @@
   const form = document.querySelector('[data-booking]');
   const msg = form && form.querySelector('.ix-booking-msg');
   const sheetForm = document.querySelector('[data-sheet-form]');
-  const dateInputs = [...(form ? [form.elements.entrada, form.elements.saida] : []), ...(sheetForm ? [sheetForm.elements.entrada, sheetForm.elements.saida] : [])];
-  dateInputs.forEach(i => { i.min = i.name === 'saida' ? nextDay(hoje) : hoje; });
+  const dpInputs = [...document.querySelectorAll('[data-dp-input]')];
 
   const render = () => {
     document.querySelectorAll('.ix-step').forEach(r => {
@@ -59,8 +60,10 @@
     document.querySelectorAll('[data-mbar-guests]').forEach(e => { e.textContent = short(); });
     document.querySelectorAll('[data-mbar-dates]').forEach(e => {
       const f = v => v.slice(8) + '/' + v.slice(5, 7);
-      e.textContent = st.entrada && st.saida ? `${f(st.entrada)} a ${f(st.saida)}` : st.entrada ? `${f(st.entrada)} a ...` : 'Escolher';
+      e.textContent = st.entrada && st.saida ? `${f(st.entrada)} a ${f(st.saida)}` : 'Escolher';
     });
+    const n = st.entrada && st.saida ? nightsOf(st.entrada, st.saida) : 0;
+    document.querySelectorAll('[data-nights]').forEach(e => { e.textContent = n > 0 ? nightsTxt(n) : ''; });
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('.ix-stp');
@@ -70,25 +73,81 @@
     render();
   });
 
-  const syncDates = src => {
-    if (src.name === 'entrada') {
-      st.entrada = src.value;
-      const mn = src.value ? nextDay(src.value) : nextDay(hoje);
-      dateInputs.filter(i => i.name === 'saida').forEach(i => { i.min = mn; });
-      if (st.saida && st.entrada && st.saida <= st.entrada) st.saida = '';
-    } else st.saida = src.value;
-    dateInputs.forEach(i => { i.value = st[i.name]; i.removeAttribute('aria-invalid'); });
-    render();
+  /* ---- Hotel Datepicker: um campo de período (barra do computador + calendário fixo na gaveta) ---- */
+  const dps = [], dpHost = [];
+  const clearErr = () => { dpInputs.forEach(i => i.removeAttribute('aria-invalid')); if (msg) msg.textContent = ''; const se = document.querySelector('[data-sheet-err]'); if (se) se.textContent = ''; };
+  const onValue = (self, s) => {
+    self.input.value = s;
+    const [a, b] = s ? s.split(SEP) : [];
+    const ent = brIso(a), sai = brIso(b);
+    if (ent === st.entrada && sai === st.saida) return;
+    st.entrada = ent; st.saida = sai;
+    dps.forEach(o => { if (o !== self) { if (ent && sai) o.setRange(a, b); else o.clear(); } });
+    dpInputs.forEach(i => { if (i.value !== s) i.value = s; });
+    clearErr(); render();
   };
-  dateInputs.forEach(i => i.addEventListener('change', () => syncDates(i)));
+  const PT = {
+    selected: 'Sua estadia:', night: 'noite', nights: 'noites', button: 'Fechar', clearButton: 'Limpar',
+    'day-names-short': ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'],
+    'day-names': ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'],
+    'month-names-short': ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
+    'month-names': ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+    'info-more': 'Escolha a entrada e a saída (mínimo de 1 noite).',
+    'info-default': 'Escolha a entrada e a saída.',
+    'aria-application': 'Calendário de entrada e saída',
+    'aria-selected-checkin': 'Entrada marcada em %s', 'aria-selected-checkout': 'Saída marcada em %s', 'aria-selected': 'Dentro do período, %s',
+    'aria-disabled': 'Indisponível, %s', 'aria-choose-checkin': 'Escolher %s como entrada', 'aria-choose-checkout': 'Escolher %s como saída',
+    'aria-prev-month': 'Mês anterior', 'aria-next-month': 'Próximo mês',
+    'aria-close-button': 'Fechar o calendário', 'aria-clear-button': 'Limpar as datas escolhidas',
+    'checkin-disabled': 'Entrada indisponível', 'checkout-disabled': 'Saída indisponível'
+  };
+  const dpBase = () => ({ format: 'DD/MM/YYYY', infoFormat: 'DD/MM/YYYY', ariaDayFormat: 'dddd, DD [de] MMMM [de] YYYY', separator: SEP,
+    startOfWeek: 'sunday', startDate: new Date(), minNights: 1, i18n: PT, animationSpeed: '0s' });
+  const HD = window.HotelDatepicker;
+  if (HD && window.fecha) {
+    dpInputs.forEach(input => {
+      input.readOnly = true;
+      const inline = !!input.closest('[data-sheet-form]');
+      let skipOpen = false;
+      // devolve o foco ao campo depois de escolher, sem reabrir o calendário
+      input.addEventListener('focus', e => { if (skipOpen) e.stopImmediatePropagation(); }, true);
+      const self = {};
+      const dp = new HD(input, { ...dpBase(), className: 'datepicker',
+        container: inline ? input.closest('.ix-pf').querySelector('[data-dp-inline]') : input.closest('.ix-bwrap'),
+        inline, showTopbar: !inline, clearButton: !inline,
+        setValue: s => onValue(self, s),
+        onSelectRange: () => { if (!inline) { skipOpen = true; input.focus({ preventScroll: true }); skipOpen = false; } },
+        onOpenDatepicker: () => { input.setAttribute('aria-expanded', 'true'); if (!inline && self.onOpen) self.onOpen(); } });
+      self.input = input; self.dp = dp; self.setRange = (a, b) => dp.setRange(a, b); self.clear = () => dp.clear();
+      if (!inline) {
+        input.setAttribute('aria-expanded', 'false');
+        input.addEventListener('afterClose', () => input.setAttribute('aria-expanded', 'false'));
+        input.addEventListener('keydown', e => { if (!dp.isOpen && /^(Enter| |ArrowDown|ArrowUp|ArrowLeft|ArrowRight)$/.test(e.key)) dp.open(); });
+        dpHost.push(self);
+      }
+      dps.push(self);
+    });
+  } else {
+    // sem a biblioteca: o campo aceita dd/mm/aaaa - dd/mm/aaaa digitado
+    dpInputs.forEach(input => {
+      input.placeholder = 'dd/mm/aaaa - dd/mm/aaaa';
+      input.addEventListener('change', () => {
+        const [a, b] = input.value.split(SEP);
+        st.entrada = brIso(a); st.saida = brIso(b);
+        if (!st.entrada || !st.saida || st.saida <= st.entrada) { st.entrada = st.saida = ''; }
+        dpInputs.forEach(i => { i.value = st.entrada ? fmt(st.entrada) + SEP + fmt(st.saida) : ''; });
+        clearErr(); render();
+      });
+    });
+  }
 
   const validate = () => {
-    if (!st.entrada || !st.saida) return ['Escolha as datas de entrada e saída.', st.entrada ? 'saida' : 'entrada'];
-    if (st.saida <= st.entrada) return ['A saída precisa ser depois da entrada.', 'saida'];
+    if (!st.entrada || !st.saida) return ['Escolha a entrada e a saída no calendário.', 'periodo'];
+    if (st.saida <= st.entrada) return ['A saída precisa ser depois da entrada.', 'periodo'];
     return null;
   };
   const whats = () => {
-    const t = `Olá, Hotel Vila Nova do Príncipe! Gostaria de consultar disponibilidade de ${fmt(st.entrada)} a ${fmt(st.saida)} para ` +
+    const t = `Olá, Hotel Vila Nova do Príncipe! Gostaria de consultar disponibilidade de ${fmt(st.entrada)} a ${fmt(st.saida)} (${nightsTxt(nightsOf(st.entrada, st.saida))}) para ` +
       `${plural(st.rooms, 'quarto', 'quartos')}, ${plural(st.adults, 'adulto', 'adultos')}, ${plural(st.children, 'criança (até 13 anos)', 'crianças (até 13 anos)')} ` +
       `e ${plural(st.pets, 'pet', 'pets')}${st.pets ? ' (sujeito a confirmação)' : ''}.`;
     window.open('https://wa.me/5577981021991?text=' + encodeURIComponent(t), '_blank', 'noopener');
@@ -105,9 +164,10 @@
     };
     const setPop = open => {
       if (open === pop.classList.contains('is-open')) return;
-      if (open) { place(); pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); pop.querySelector('.ix-stp[data-d="1"]').focus({ preventScroll: true }); }
+      if (open) { dpHost.forEach(h => h.dp.close()); place(); pop.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); pop.querySelector('.ix-stp[data-d="1"]').focus({ preventScroll: true }); }
       else { pop.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); }
     };
+    dpHost.forEach(h => { h.onOpen = () => setPop(false); });
     btn.addEventListener('click', () => setPop(!pop.classList.contains('is-open')));
     pop.querySelector('[data-pop-apply]').addEventListener('click', () => { setPop(false); btn.focus(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('is-open')) { setPop(false); btn.focus(); } });
@@ -129,7 +189,7 @@
     const panel = sheet.querySelector('[data-sheet-panel]'), grab = sheet.querySelector('[data-sheet-grab]'), bd = sheet.querySelector('.ix-sheet-bd');
     const err = sheet.querySelector('[data-sheet-err]');
     let opener = null;
-    const focusables = () => [...panel.querySelectorAll('button, input, a[href]')].filter(n => !n.disabled && n.offsetParent !== null);
+    const focusables = () => [...panel.querySelectorAll('button, input, a[href], [tabindex="0"]')].filter(n => !n.disabled && n.offsetParent !== null);
     const setSheet = (open, which) => {
       if (open === sheet.classList.contains('is-open')) return;
       sheet.classList.toggle('is-open', open);
@@ -139,7 +199,7 @@
       document.body.style.overflow = open ? 'hidden' : '';
       if (open) {
         opener = document.activeElement; err.textContent = '';
-        setTimeout(() => (which === 'guests' ? panel.querySelector('.ix-stp[data-d="1"]') : sheetForm.elements.entrada).focus({ preventScroll: true }), 60);
+        setTimeout(() => (which === 'guests' ? panel.querySelector('.ix-stp[data-d="1"]') : sheetForm.elements.periodo).focus({ preventScroll: true }), 60);
       } else { panel.style.transform = ''; bd.style.opacity = ''; opener && opener.focus({ preventScroll: true }); }
     };
     document.querySelectorAll('[data-sheet-open]').forEach(b => b.addEventListener('click', () => setSheet(true, b.dataset.sheetOpen)));
@@ -156,7 +216,7 @@
     sheetForm.addEventListener('submit', e => {
       e.preventDefault();
       err.textContent = '';
-      dateInputs.forEach(i => i.removeAttribute('aria-invalid'));
+      dpInputs.forEach(i => i.removeAttribute('aria-invalid'));
       const bad = validate();
       if (bad) {
         err.textContent = bad[0];
@@ -193,6 +253,78 @@
     grab.addEventListener('pointercancel', end);
   }
   render();
+
+  /* ---------- Number Ticker (port em JS puro do Magic UI): conta de 0 ao valor, uma vez ---------- */
+  (() => {
+    const els = [...document.querySelectorAll('[data-ticker]')];
+    if (!els.length) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const easeOut = t => 1 - Math.pow(1 - t, 3);
+    const DUR = 1200;
+    const runs = els.map(el => {
+      const to = +el.dataset.ticker, txt = String(to);
+      // largura travada no valor final (numerais tabulares) e o valor final lido por leitores de tela
+      el.classList.add('ix-tick');
+      el.innerHTML = `<span class="ix-tick-end">${txt}</span><span class="ix-tick-v" aria-hidden="true">${reduce ? txt : '0'}</span>`;
+      return { el, to, v: el.lastChild, done: reduce };
+    });
+    if (reduce || !('IntersectionObserver' in window)) { runs.forEach(r => { r.v.textContent = r.to; }); return; }
+    const play = r => {
+      const t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / DUR);
+        r.v.textContent = Math.round(r.to * easeOut(k));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      play(runs.find(r => r.el === e.target));
+    }), { threshold: 0.6 });
+    runs.forEach(r => io.observe(r.el));
+  })();
+
+  /* ---------- Tilt Card (port do Spell UI): só com mouse; fica num wrapper interno, longe do que o GSAP anima ---------- */
+  (() => {
+    const mq = matchMedia('(hover:hover) and (pointer:fine)'), rm = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!mq.matches || rm.matches) return;
+    const MAX = 4; // graus
+    // área realmente visível do quadro (o GSAP recorta com clip-path inset)
+    const visible = el => {
+      const r = el.getBoundingClientRect(), cp = getComputedStyle(el).clipPath;
+      const m = /^inset\(([^)]*)\)/.exec(cp || '');
+      if (!m) return r;
+      const v = m[1].trim().split(/\s+/).map((x, i) => parseFloat(x) * (x.endsWith('%') ? (i % 2 ? r.width : r.height) / 100 : 1));
+      const [t, rt = t, b = t, l = rt] = v;
+      return { left: r.left + l, top: r.top + t, width: r.width - l - rt, height: r.height - t - b };
+    };
+    document.querySelectorAll('.ix-cat-frame, .ix-exp-img').forEach(host => {
+      const inner = document.createElement('span');
+      inner.className = 'ix-tilt';
+      const glare = document.createElement('i');
+      glare.className = 'ix-tilt-glare'; glare.setAttribute('aria-hidden', 'true');
+      while (host.firstChild) inner.appendChild(host.firstChild);
+      inner.appendChild(glare); host.appendChild(inner);
+      let raf = 0, ev = null;
+      const frame = () => {
+        raf = 0; if (!ev) return;
+        const r = visible(host);
+        const x = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+        inner.style.setProperty('--ry', ((x - 0.5) * 2 * MAX).toFixed(2) + 'deg');
+        inner.style.setProperty('--rx', ((0.5 - y) * 2 * MAX).toFixed(2) + 'deg');
+        inner.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+        inner.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+      };
+      host.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; inner.classList.add('is-on'); });
+      host.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ev = e; if (!raf) raf = requestAnimationFrame(frame); });
+      host.addEventListener('pointerleave', () => {
+        ev = null; inner.classList.remove('is-on');
+        ['--rx', '--ry'].forEach(k => inner.style.removeProperty(k));
+      });
+    });
+  })();
 
   /* ---------- Movimento ---------- */
   LX.onReady((gsap, ScrollTrigger) => {

@@ -17,7 +17,7 @@ const { count, size, warnings } = await generateSW({
   globPatterns: [
     '*.min.css', '*.min.js', 'fonts.css', // só as versões .min (os fontes luxo.css/luxo.js/pg-* não são carregados pelas páginas)
     'assets/fonts/*.woff2',
-    'assets/vendor/{gsap,ScrollTrigger,SplitText,lenis}.min.js', 'assets/vendor/lenis.css',
+    'assets/vendor/{gsap,ScrollTrigger,SplitText,lenis,fecha,hotel-datepicker}.min.js', 'assets/vendor/hotel-datepicker.min.css', 'assets/vendor/lenis.css',
     'assets/images/logo-hotel-vila-nova.png',
     'assets/icons/*.png',
   ],

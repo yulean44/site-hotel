@@ -90,3 +90,32 @@ LX.onReady((gsap, ScrollTrigger) => {
   stage.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
     if (Math.abs(dx) > 40) { const want = dx < 0; if (want !== stage.classList.contains('show-after')) toggle.click(); } }, { passive: true });
 })();
+
+/* Number Ticker (Magic UI, em JS puro): os números do texto contam de 0 ao valor ao entrar na tela, uma vez (~1,2 s, ease-out).
+   Marcação: <span class="tk" data-tk="20">20</span> (romano: data-roman, ex. XIX). Sem JS ou com movimento reduzido: o texto fica como está. */
+window.LX.onReady(() => {
+  if (window.LX.reduce || !('IntersectionObserver' in window)) return;
+  const ROM = [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  const roman = n => { let s = ''; ROM.forEach(([v, r]) => { while (n >= v) { s += r; n -= v; } }); return s; };
+  const items = [...document.querySelectorAll('.tk[data-tk]')].filter(el => el.isConnected);
+  if (!items.length) return;
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    io.unobserve(en.target);
+    const el = en.target, end = +el.dataset.tk, rom = el.hasAttribute('data-roman'), final = el.dataset.final, t0 = performance.now(), D = 1200;
+    const show = n => { el.textContent = rom ? roman(Math.max(n, 1)) : String(n); };
+    const step = now => {
+      const p = Math.min((now - t0) / D, 1), e = 1 - Math.pow(1 - p, 4);
+      if (p < 1) { show(Math.round(end * e)); requestAnimationFrame(step); } else el.textContent = final;
+    };
+    requestAnimationFrame(step);
+  }), { threshold: 0.6 });
+  items.forEach(el => {
+    el.style.minWidth = el.getBoundingClientRect().width + 'px'; // trava a largura final: sem pulo de layout
+    el.classList.add('is-tk');
+    el.dataset.final = el.textContent;
+    el.setAttribute('aria-label', el.textContent); // leitor de tela lê o valor final, não o intermediário
+    el.textContent = el.hasAttribute('data-roman') ? 'I' : '0';
+    io.observe(el);
+  });
+});

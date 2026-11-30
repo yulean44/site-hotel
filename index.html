@@ -14,7 +14,8 @@
   <link rel="preload" href="assets/fonts/manrope-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fonts.css?v=1" />
   <link rel="stylesheet" href="luxo.min.css?v=perf-3" />
-  <link rel="stylesheet" href="pg-index.min.css?v=perf-3" />
+  <link rel="stylesheet" href="assets/vendor/hotel-datepicker.min.css?v=4.13.2" />
+  <link rel="stylesheet" href="pg-index.min.css?v=comp-1" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
   <script>if('onpageswap' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('lx-vt')</script>
@@ -76,8 +77,10 @@
         </div>
         <div class="ix-bwrap">
           <form class="lx-booking ix-booking" data-fade data-booking novalidate>
-            <label><span>Entrada</span><input type="date" name="entrada" required /></label>
-            <label><span>Saída</span><input type="date" name="saida" required /></label>
+            <label class="ix-period" for="ix-periodo"><span>Entrada e saída</span>
+              <div class="ix-period-row"><input type="text" id="ix-periodo" name="periodo" placeholder="Escolher as datas" autocomplete="off" inputmode="none" aria-haspopup="dialog" aria-describedby="ix-dp-hint" data-dp-input /><em class="ix-nights" data-nights aria-live="polite"></em></div>
+            </label>
+            <p class="sr-only" id="ix-dp-hint">Abra o calendário e use as setas do teclado para escolher entrada e saída. Esc fecha.</p>
             <div class="lx-field ix-guest"><span id="ix-g-l">Hóspedes</span>
               <button class="ix-guest-btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="ix-pop" aria-labelledby="ix-g-l ix-g-v" data-pop-btn><b id="ix-g-v" data-guest-label>2 adultos</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
             </div>
@@ -110,8 +113,8 @@
         <div class="ix-casa-text">
           <h2 class="lx-h2" id="casa-t" data-split>A casa, <em>restaurada</em></h2>
           <div class="lx-body" data-fade>
-            <p>Foram quatro anos e meio entre a recuperação do casarão original e a criação de uma ala contemporânea, sem que uma competisse com a outra.</p>
-            <p>Vinte apartamentos se distribuem entre as duas partes, com móveis de época, peças de artesãos locais e soluções atuais.</p>
+            <p>Foram <span data-ticker="4">quatro</span> anos e meio entre a recuperação do casarão original e a criação de uma ala contemporânea, sem que uma competisse com a outra.</p>
+            <p><span data-ticker="20">Vinte</span> apartamentos se distribuem entre as duas partes, com móveis de época, peças de artesãos locais e soluções atuais.</p>
           </div>
           <a class="lx-link" href="o-hotel.html" data-fade>Conhecer o hotel</a>
           <svg class="lx-draw ix-facade" viewBox="0 0 360 190" aria-hidden="true" data-draw="once">
@@ -142,7 +145,7 @@
         <div class="ix-cat-info">
           <h3 class="lx-h2">Standard</h3>
           <p>Conforto simples, com detalhes de época.</p>
-          <p class="ix-price">a partir de <strong>R$ 195</strong> (Single)</p>
+          <p class="ix-price">a partir de <strong>R$ <span data-ticker="195">195</span></strong> (Single)</p>
           <a class="lx-link" href="acomodacoes.html#standard">Ver acomodações</a>
         </div>
       </article>
@@ -151,7 +154,7 @@
         <div class="ix-cat-info">
           <h3 class="lx-h2">Luxo</h3>
           <p>Mais espaço e um ambiente para ficar com calma.</p>
-          <p class="ix-price">a partir de <strong>R$ 215</strong> (Single)</p>
+          <p class="ix-price">a partir de <strong>R$ <span data-ticker="215">215</span></strong> (Single)</p>
           <a class="lx-link" href="acomodacoes.html#luxo">Ver acomodações</a>
         </div>
       </article>
@@ -160,7 +163,7 @@
         <div class="ix-cat-info">
           <h3 class="lx-h2">Super Luxo</h3>
           <p>O apartamento mais amplo do hotel.</p>
-          <p class="ix-price">a partir de <strong>R$ 275</strong> (Single)</p>
+          <p class="ix-price">a partir de <strong>R$ <span data-ticker="275">275</span></strong> (Single)</p>
           <a class="lx-link" href="acomodacoes.html#super-luxo">Ver acomodações</a>
         </div>
       </article>
@@ -248,9 +251,10 @@
     <div class="ix-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ix-sheet-t" tabindex="-1" data-sheet-panel>
       <div class="ix-sheet-grab" data-sheet-grab><i aria-hidden="true"></i><h2 id="ix-sheet-t">Sua estadia</h2></div>
       <form class="ix-sheet-body" data-sheet-form novalidate>
-        <div class="ix-dates">
-          <label><small>Entrada</small><input type="date" name="entrada" required /></label>
-          <label><small>Saída</small><input type="date" name="saida" required /></label>
+        <div class="ix-pf">
+          <label class="ix-pf-label" for="ix-periodo-m"><small>Entrada e saída</small></label>
+          <div class="ix-pf-field"><input type="text" id="ix-periodo-m" name="periodo" placeholder="Escolha no calendário" autocomplete="off" inputmode="none" aria-describedby="ix-dp-hint" data-dp-input /><em class="ix-nights" data-nights aria-live="polite"></em></div>
+          <div class="ix-dp-inline" data-dp-inline></div>
         </div>
         <p class="ix-err" role="alert" data-sheet-err></p>
         <div class="ix-steps" data-steps></div>
@@ -266,6 +270,8 @@
   <script src="assets/vendor/lenis.min.js" defer></script>
   <script type="module" src="hero3d.min.js?v=perf-3"></script>
   <script src="luxo.min.js?v=perf-3" defer></script>
-  <script src="pg-index.min.js?v=perf-3" defer></script>
+  <script src="assets/vendor/fecha.min.js" defer></script>
+  <script src="assets/vendor/hotel-datepicker.min.js" defer></script>
+  <script src="pg-index.min.js?v=comp-1" defer></script>
 </body>
 </html>

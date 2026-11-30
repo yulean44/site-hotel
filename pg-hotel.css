@@ -122,3 +122,7 @@ html.lx-motion .ho-step:nth-child(even) .ho-step-fig{clip-path:inset(0 100% 0 0)
 /* aud-a: no celular a prévia borrada da foto "depois" ficava por cima da "antes" */
 @media (max-width:760px){.rf-after .rf-frame{background-image:none!important}}
 /* aud-a: sobras do bloco antigo "antigamente e hoje" (sem uso) removidas */
+
+/* Number Ticker */
+.tk{font-variant-numeric:tabular-nums lining-nums}
+.tk.is-tk{display:inline-block;text-align:left}

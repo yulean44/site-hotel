@@ -70,3 +70,9 @@ html.lx-motion .nu-tile img{transform:scale(1.16)}
 @media (max-width:900px){
   .nu-cta-copy,.nu-cta-ph{grid-column:1/-1}
 }
+
+/* Blur Reveal do h1 */
+.bw{display:inline-block}
+html.lx-motion h1[data-blur]{visibility:hidden}
+html.lx-motion h1[data-blur].is-blur{visibility:visible}
+@media (prefers-reduced-motion:reduce){html.lx-motion h1[data-blur]{visibility:visible}}
