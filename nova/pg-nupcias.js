@@ -25,3 +25,38 @@ window.LX.onReady((gsap, ScrollTrigger) => {
     });
   });
 });
+
+/* Blur Reveal (Spell UI, em JS puro): o h1 do topo entra palavra por palavra, de blur(12px) + opacity 0 + translateY(8px) a nítido.
+   Stagger 60 ms, ~1,1 s no total, uma vez ao carregar. WAAPI (filter + opacity + transform: ok no Safari).
+   Sem JS ou com movimento reduzido o título fica visível como está. */
+window.LX.onReady(() => {
+  const h1 = document.querySelector('h1[data-blur]');
+  if (!h1) return;
+  const show = () => h1.classList.add('is-blur');
+  if (window.LX.reduce || !h1.animate) return show();
+  try {
+    const words = [];
+    const wrap = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 1) return wrap(n);
+        if (n.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(t => {
+          if (!t) return;
+          if (/^\s+$/.test(t)) return frag.appendChild(document.createTextNode(t));
+          const w = document.createElement('span'); w.className = 'bw'; w.textContent = t; words.push(w); frag.appendChild(w);
+        });
+        n.replaceWith(frag);
+      });
+    };
+    wrap(h1);
+    show();
+    words.forEach((w, i) => {
+      const a = w.animate(
+        [{ opacity: 0, filter: 'blur(12px)', transform: 'translateY(8px)' }, { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0)' }],
+        { duration: 600, delay: 200 + i * 60, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+      a.onfinish = () => { w.style.willChange = 'auto'; };
+      w.style.willChange = 'opacity, filter, transform';
+    });
+  } catch (e) { show(); console.error(e); }
+});
