@@ -17,6 +17,9 @@
   window.LX = { onReady: fn => ready.push(fn), reduce, fine };
 
   if (!reduce && hasGsap) root.classList.add('lx-motion');
+  // iPhone/iPad (inclui iPadOS que se diz Mac): ativa as variantes de efeito que não dependem de mix-blend/hover
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) root.classList.add('lx-ios');
 
   /* ---------- Cortina entre páginas ---------- */
   /* Com View Transitions entre documentos (Chrome/Edge 126+, Safari 18.2+) a cortina é desligada; senão ela é o plano B. */
@@ -168,8 +171,32 @@
     const b = e.target.closest && e.target.closest('.lx-btn'); if (!b || reduce) return;
     const r = b.getBoundingClientRect(), s = document.createElement('span');
     s.className = 'lx-ripple'; s.style.left = `${e.clientX - r.left}px`; s.style.top = `${e.clientY - r.top}px`;
-    b.appendChild(s); setTimeout(() => s.remove(), 650);
+    b.appendChild(s); setTimeout(() => s.remove(), 850);
   }, { passive: true });
+  // Pop Button no toque: o botão "afunda" (0.96) enquanto o dedo está sobre ele e solta com mola (1.03 → 1), via Web Animations
+  if (!reduce && !fine) {
+    let held = null;
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest && e.target.closest('.lx-btn'); if (!b || e.pointerType === 'mouse' || !b.animate) return;
+      if (held) held.a.cancel();
+      held = { b, a: b.animate([{ transform: 'scale(1)' }, { transform: 'scale(.95)' }], { duration: 120, easing: 'ease-out', fill: 'forwards' }) };
+    }, { passive: true });
+    const release = () => {
+      if (!held) return; const { b, a } = held; held = null; a.cancel();
+      b.animate([{ transform: 'scale(.95)' }, { transform: 'scale(1.045)', offset: 0.42 }, { transform: 'scale(.99)', offset: 0.72 }, { transform: 'scale(1)' }], { duration: 560, easing: 'cubic-bezier(.34,1.4,.64,1)' });
+    };
+    document.addEventListener('pointerup', release, { passive: true });
+    document.addEventListener('pointercancel', release, { passive: true });
+    // brilho que varre o botão quando ele entra na tela (no computador o brilho segue o cursor)
+    if ('IntersectionObserver' in window) {
+      const sio = new IntersectionObserver(es => es.forEach(e => {
+        const el = e.target;
+        if (e.isIntersecting) { if (el.__sheenT) return; el.classList.remove('is-sheen'); void el.offsetWidth; el.classList.add('is-sheen'); el.__sheenT = setTimeout(() => el.classList.remove('is-sheen'), 1300); }
+        else { clearTimeout(el.__sheenT); el.__sheenT = 0; el.classList.remove('is-sheen'); }
+      }), { threshold: 0.9 });
+      document.querySelectorAll('.lx-btn').forEach(b => sio.observe(b));
+    }
+  }
 
   // botão do WhatsApp some quando o rodapé (que já tem o botão de reserva) entra na tela
   const waBtn = document.querySelector('.lx-wa'), foot = document.querySelector('.lx-footer');
@@ -257,11 +284,31 @@
     });
 
     // mídias reveladas
-    gsap.utils.toArray('[data-reveal]').forEach(el => {
-      const img = el.querySelector('img, video');
-      const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-      tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' });
-      if (img) tl.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.1);
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 761px)', () => {
+      gsap.utils.toArray('[data-reveal]').forEach(el => {
+        const img = el.querySelector('img, video');
+        const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+        tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut' });
+        if (img) tl.to(img, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.1);
+      });
+    });
+    // celular: a foto entra menor (moldura recortada + zoom 0.82) e AMPLIA com a rolagem até ocupar a largura inteira.
+    // Escala máxima 1 (nunca amplia além do tamanho real: nitidez em telas 3x). Só clip-path e transform.
+    mm.add('(max-width: 760px)', () => {
+      const from = 'inset(9% 14% 9% 14% round 14px)', to = 'inset(0% 0% 0% 0% round 0px)';
+      gsap.utils.toArray('[data-reveal]').forEach(el => {
+        const img = el.querySelector('img, video');
+        const r = el.getBoundingClientRect();
+        if (scrollY < 40 && r.top < innerHeight * 0.7) { // já está na primeira tela: abre sozinha, devagar
+          gsap.fromTo(el, { clipPath: from }, { clipPath: to, duration: 2, ease: 'expo.out', delay: 0.3 });
+          if (img) gsap.fromTo(img, { scale: 0.82 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.3 });
+          return;
+        }
+        const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 36%', scrub: 0.5, invalidateOnRefresh: true } });
+        tl.fromTo(el, { clipPath: from }, { clipPath: to }, 0);
+        if (img) tl.fromTo(img, { scale: 0.82 }, { scale: 1 }, 0);
+      });
     });
 
     // parallax suave
@@ -279,12 +326,39 @@
     });
 
     // herói das páginas internas: imagem desce mais devagar que o texto
-    document.querySelectorAll('.lx-page-hero').forEach(hero => {
-      const m = hero.querySelector('.lx-page-hero-media img'); // vídeo fica parado: mover o vídeo causa tremor no iPhone
-      if (m) {
-        gsap.fromTo(m, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.2 });
-        gsap.to(m, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      }
+    mm.add('(min-width: 761px)', () => {
+      document.querySelectorAll('.lx-page-hero').forEach(hero => {
+        const m = hero.querySelector('.lx-page-hero-media img'); // vídeo fica parado: mover o vídeo causa tremor no iPhone
+        if (m) {
+          gsap.fromTo(m, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.2 });
+          gsap.to(m, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+        }
+      });
+    });
+    // celular: zoom-out perceptível (1.25 → 1) ao abrir a página + parallax preso ao dedo. A abertura 3D da index fica como está.
+    mm.add('(max-width: 760px)', () => {
+      document.querySelectorAll('.lx-page-hero').forEach(hero => {
+        const m = hero.querySelector('.lx-page-hero-media img');
+        if (!m) return;
+        if (hero.classList.contains('ix-hero')) { gsap.fromTo(m, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out', delay: 0.2 }); return; }
+        gsap.fromTo(m, { scale: 1.25 }, { scale: 1, duration: 2.8, ease: 'expo.out', delay: 0.1 });
+        gsap.to(m, { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.5 } });
+      });
+    });
+
+    // Perspective Book no celular: a capa abre conforme a rolagem (scrub) e responde ao toque (--bk-open / --bk-press)
+    mm.add('(max-width: 900px)', () => {
+      const books = gsap.utils.toArray('.lx-book'), offs = [];
+      books.forEach(b => {
+        b.classList.add('is-scrub');
+        gsap.fromTo(b, { '--bk-open': 0 }, { '--bk-open': 1, ease: 'none', scrollTrigger: { trigger: b, start: 'top 90%', end: 'center 45%', scrub: 0.6 } });
+        const down = () => gsap.to(b, { '--bk-press': 1, duration: 0.35, ease: 'back.out(2)', overwrite: 'auto' });
+        const up = () => gsap.to(b, { '--bk-press': 0, duration: 0.9, ease: 'elastic.out(1,.55)', overwrite: 'auto' });
+        b.addEventListener('pointerdown', down, { passive: true });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, up, { passive: true }));
+        offs.push(() => { b.classList.remove('is-scrub'); b.removeEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.removeEventListener(t, up)); });
+      });
+      return () => offs.forEach(f => f());
     });
 
     ready.forEach(fn => { try { fn(gsap, ScrollTrigger, lenis); } catch (e) { console.error(e); } });
